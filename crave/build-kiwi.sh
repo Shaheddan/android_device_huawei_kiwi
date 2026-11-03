@@ -9,6 +9,10 @@
 #  - userdebug by default (the daily-driver variant). The old userdebug `adb root` hang was a
 #    kernel bug (f_fs AIO cancel leaked the ep files; fixed in kernel f792d4c); VARIANT=eng
 #    still works for bring-up.
+#  - KEEP_GOING=1 builds with -k: ninja runs every step that does not depend on a failed
+#    one and prints every error, so one job lists all remaining compile errors (slower;
+#    for porting). Without it ninja stops at the first error and hides the output of the
+#    jobs still running.
 # No `set -e`: build/envsetup.sh is not written for it; critical steps fail explicitly.
 VARIANT=${VARIANT:-userdebug}
 RAW=https://raw.githubusercontent.com/Shaheddan/android_device_huawei_kiwi/lineage-22.2
@@ -150,7 +154,8 @@ if [ "$KIWI_NC5" = 1 ]; then
   echo "kiwi: checked $KIWI_N host tools in:$KIWI_DIRS (bin/ beside each)"
 fi
 
-mka bacon || { echo "!! build failed"; exit 1; }
+if [ "${KEEP_GOING:-0}" = 1 ]; then KIWI_K=-k; else KIWI_K=; fi
+mka bacon $KIWI_K || { echo "!! build failed"; exit 1; }
 if [ -n "${GH_TOKEN:-}" ]; then
   bash device/huawei/kiwi/crave/upload-kiwi.sh || { echo "!! upload failed"; exit 1; }
 fi
