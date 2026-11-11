@@ -1,17 +1,11 @@
 # Harmless probes of properties the blobs only read if set, and a boot-control
 # lookup kiwi has no HAL for: keep them out of the enforcing log.
-dontaudit hal_camera_default { persist_debug_prop bootanim_system_prop default_prop }:file { read open getattr map };
+dontaudit hal_camera_default { persist_debug_prop bootanim_system_prop default_prop system_prop }:file { read open getattr map };
 dontaudit hal_graphics_composer_default default_prop:file { read open getattr map };
 dontaudit surfaceflinger vendor_default_prop:file { read open getattr map };
 dontaudit vold hal_bootctl_hwservice:hwservice_manager find;
 dontaudit netmgrd fs_bpf:dir search;
 
-# Every process's linker checks the 26 TARGET_LD_SHIM_LIBS blobs with access(R_OK) (bionic
-# parse_LD_SHIM_LIBS) and skips the ones it cannot read; core processes may not read
-# vendor_file and never load those blobs. That was ~26 denials per process start, enough to
-# overflow the kernel's 5-per-second audit limit at boot and lose real denials with them.
-# Only `read` is silenced: a real failed open of a vendor file still logs { open }.
-dontaudit coredomain vendor_file:file read;
 # rild's legacy data scripts stat /system/bin/ip (its exec is dontaudited in rild.te) and
 # netmgrd's open /system/bin/iptables; both fall back. Other harmless probes:
 dontaudit rild system_file:file getattr;
@@ -21,3 +15,18 @@ dontaudit netmgrd system_file:file { open read };
 dontaudit vendor_init media_userdir_file:dir getattr;
 dontaudit vendor_init default_prop:property_service set;
 dontaudit hal_audio_default sysfs:dir read;
+
+# LineageOS 22.2 enforcing log, 2026-11-11 (everything working):
+# - Android 15's libui looks for the AIDL graphics allocator on vndservicemanager first,
+#   then falls back to kiwi's HIDL gralloc.
+dontaudit { hal_graphics_composer_default hal_camera_default } default_android_vndservice:service_manager find;
+# - ueventd's fs_mgr probes the device tree for an fstab (".../compatible"); on the 3.10
+#   kernel /proc/device-tree is plain proc and kiwi's fstab is a file, so the probe just
+#   fails. (kcmdlinectrl and misctrl probe the same file; their types are platform-private
+#   and cannot be named in vendor policy.)
+dontaudit ueventd proc:file read;
+# - storaged reading /sys/block/mmcblk0/stat stays in the log: storaged is platform-private
+#   too (system/sepolicy/private), so vendor policy cannot name it. Harmless.
+# - InputReader reads the touch driver's /sys/board_properties/virtualkeys.cyttsp5_mt; kiwi
+#   has on-screen keys only, so it stays unreadable, as on every earlier build.
+dontaudit system_server sysfs_virtual_keys:file { read open getattr };

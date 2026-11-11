@@ -93,12 +93,6 @@ service qcamerasvr /system/vendor/bin/mm-qcamera-daemon
     user camera
     group camera gps system inet input graphics
 
-on property:init.svc.media=restarting
-    restart qcamerasvr
-
-on property:init.svc.servicemanager=restarting
-    restart qcamerasvr
-
 service qseecomd /system/vendor/bin/qseecomd
     class core
     user root

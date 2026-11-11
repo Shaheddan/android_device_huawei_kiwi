@@ -11,3 +11,6 @@ type sysfs_bypass_charging, fs_type, sysfs_type;
 # eMMC queue settings: init (discard_max_bytes) and vendor_init (scheduler) write
 # queue/*. Android 13 forbids init writing generic sysfs, so it needs its own label.
 type sysfs_mmc_block, sysfs_type, fs_type;
+
+# The touch driver's /sys/board_properties (virtualkeys.cyttsp5_mt), see kiwi_dontaudit.te.
+type sysfs_virtual_keys, sysfs_type, fs_type;

@@ -1,5 +1,4 @@
 on early-init
-    setprop persist.service.hbd.enable true
 
 # Create cgroup mount point for freezer
     mkdir /dev/frz

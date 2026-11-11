@@ -10,3 +10,10 @@
 allow hal_sensors_default proc_app_info:file r_file_perms;
 unix_socket_connect(hal_sensors_default, oeminfo, oeminfo)
 allow hal_sensors_default sensors_data_file:file { rw_file_perms setattr };
+# After a clean install akmd_set.txt does not exist yet, and the blob creates it in /data/misc
+# (LineageOS 22.2 enforcing log, 2026-11-11: { write } on the misc dir). Let it create exactly
+# that file, born as sensors_data_file (the neverallow on writing system_data_file *files*
+# still holds; only the directory entry is added). kiwi is not full Treble.
+allow hal_sensors_default system_data_file:dir { add_name write };
+type_transition hal_sensors_default system_data_file:file sensors_data_file "akmd_set.txt";
+allow hal_sensors_default sensors_data_file:file create;

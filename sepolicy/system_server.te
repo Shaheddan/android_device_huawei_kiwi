@@ -4,5 +4,8 @@ allow system_server oeminfo_socket:sock_file write;
 allow system_server proc_app_info:file r_file_perms;
 allow system_server shell_exec:file { read execute open };
 allow system_server app_zygote:process getpgid;
+# ActivityManager compares ro.bootimage.build.fingerprint with the system fingerprint at boot;
+# kiwi's boot image carries ro.bootimage.* (LineageOS 22.2 enforcing log, 2026-11-11).
+get_prop(system_server, build_bootimage_prop)
 
 unix_socket_connect(system_server, qmuxd, libqmi_oem_main);
