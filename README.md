@@ -1,8 +1,9 @@
-# Device tree for Huawei Honor 5X (kiwi) — LineageOS 20
+# Device tree for Huawei Honor 5X (kiwi) — LineageOS 22.2
 
-Unofficial LineageOS 20 (Android 13) for the Huawei Honor 5X, running on the
-phone's original 3.10 kernel with eBPF, PSI and cgroup v2 backported so that
-Android 13 can boot and run on it.
+Unofficial LineageOS 22.2 (Android 15) for the Huawei Honor 5X, still running
+on the phone's original 3.10 kernel. eBPF, PSI and cgroup v2 are backported
+into that kernel, along with the few extra system calls and fixes newer
+Android needs. The ROM is a userdebug build and runs with SELinux enforcing.
 
 ## Device specifications
 
@@ -21,99 +22,121 @@ Android 13 can boot and run on it.
 
 **Working**
 
-- Calls (with call audio), incoming calls, SMS send and receive, mobile data
-- Wi-Fi, including WPA2/WPA3 transition-mode networks
-- Bluetooth, including audio playback
-- Camera: photos and video recording, front and back; flashlight
+- Calls, SMS send and receive, mobile data
+- Wi-Fi
+- Bluetooth
+- Camera (front and back) and flashlight
 - Fingerprint (enrol and unlock)
-- Audio, sensors, MTP/ADB
+- Sensors, including auto-rotation
+- Battery level, charging, bypass charging and battery health
+- MTP, ADB and `adb root`
 - SELinux enforcing
 - eBPF (traffic accounting), PSI-based low-memory killer
 
-**Not yet verified:** GPS, FM radio, Wi-Fi hotspot / USB tethering,
-Bluetooth call audio.
+**Not tested yet:** video recording, GPS, FM radio, Wi-Fi hotspot / USB
+tethering, Bluetooth call audio.
 
 **Known limitations**
 
-- BPF tethering offload is unavailable on the 3.10 kernel; tethering uses the
-  regular (non-offloaded) forwarding path.
-- The cgroup v2 freezer does not exist on 3.10, so Android's cached-app
-  freezer is disabled.
+- Wi-Fi is 2.4 GHz only.
+- On 21 the phone couldn't join a Google Pixel 7's hotspot (not retested on
+  22.2). Other phones' hotspots work.
+- The cgroup v2 freezer doesn't exist on 3.10, so Android's cached-app
+  freezer is off.
 
 ## Extras
 
-- **Bypass charging** (KiwiParts): Settings → Battery → Bypass charging.
-  "Bypass now" holds the current battery level; "Auto bypass" charges to a
-  configurable level and holds there. A live status card shows what the
-  charger and battery are doing. Backed by the BQ24296 charger IC's
-  charge-disable path (`factory_diag` sysfs node). Normal charging always
-  returns when the charger is unplugged.
+- **Battery health** (KiwiParts): Settings → Battery → Battery health. A
+  Pixel-style page with a Normal / Reduced status, a Battery capacity card
+  and battery tips. The phone's fuel gauge can't measure real capacity, so
+  the capacity is an estimate from the battery's age and the charge cycles
+  the kernel now counts, and the page says so.
+- **Charging optimization** (inside Battery health): the bypass charging from
+  earlier versions, redesigned for Android 15. "Limit to N%" charges up to a
+  level and holds it there, "Hold current level" stops charging where it is.
+  It uses the BQ24296 charger's charge-disable path (`factory_diag` sysfs
+  node), and normal charging always comes back when you unplug.
+- **Smoothness**: all cores stay online while the screen is on and get parked
+  when it turns off (power HAL), and the eMMC uses the CFQ I/O scheduler.
 
-## Notable 19.1 → 20 changes (device tree)
+## What changed from 21 (device tree)
 
-- Camera: the camera provider runs as a 32-bit binderized service, and the
-  HALv1 devices are served through the restored framework path (see
-  platform patches). cameraserver is built 32-bit to match the HALv1 video
-  metadata layout.
-- Bluetooth: audio HAL entry in the manifest, profiles enabled through
-  properties, APCF extended features disabled (the WCNSS firmware answers
-  that command with a malformed reply), `libshim_btaddr` for
-  `set_sched_policy` (moved to libprocessgroup in Android 13).
-- Fingerprint HAL starts once boot has completed.
-- `mm-pp-daemon` (display post-processing) runs again: an `IPowerManager`
-  shim for its 5.1-era library, and the unused partial-update node is hidden
-  from it to stop a busy loop.
-- Performance: all cores stay online while the screen is on.
-- SELinux enforcing on Android 13: eMMC queue label, vendor property
-  triggers that Android 13 discards removed, CFQ scheduler set directly.
-- KiwiParts redesigned in Android 13's Material You style.
+- Shims: the 22.2 linker no longer supports `TARGET_LD_SHIM_LIBS`, so the
+  shims are now patched into the blobs themselves as `DT_NEEDED` entries (in
+  the vendor repo). Without that, fingerprint, camera, sensors and Bluetooth
+  don't work.
+- Camera: the legacy HIDL camera device and provider now live in this tree,
+  and the HALv1 framework patches are ported to Android 15 QPR2.
+  cameraserver still comes from the 32-bit side.
+- Bluetooth: libbt-vendor gets its own Soong namespace.
+- OTA: non-A/B is set explicitly (`AB_OTA_UPDATER := false`).
+- SELinux: the vendor init triggers on platform service states are gone
+  (Android 15 hides those from vendor init), and the compass calibration file
+  can be created after a clean flash.
+- Battery: the kernel counts charge cycles in the vm-bms and reports them
+  through the charger's `cycle_count`, which Battery health uses.
 
 ## Platform patches
 
-Android 13 needs changes outside the device tree for this phone. They are
-in `patches/lineage-20/` (one folder per repository) and are applied with
-`patches/apply-patches.sh`:
+Android 15 needs changes outside the device tree for this phone. They're in
+`patches/lineage-22.2/` (one folder per repository) and get applied with
+`patches/apply-patches.sh lineage-22.2`:
 
-- **frameworks/av, frameworks/base**: camera HALv1 support (Camera1 API and
-  the legacy Camera2 shim), video recording from HALv1 cameras
+- **frameworks/av, frameworks/base**: camera HALv1 support (Camera1 API, the
+  legacy Camera2 shim and flash control), ported to Android 15 QPR2
 - **frameworks/opt/telephony**: SIM activation for the legacy Qualcomm RIL
   (`ro.telephony.ril.config=simactivation`); without it incoming calls,
-  incoming SMS and call state never arrive
-- **packages/modules/Wifi**: ignore WPA3 "transition disable" when the
-  driver has no SAE support
-- **frameworks/base (HWUI)**: fix for a 4-second UI freeze
-- **system/core, system/bpf, system/netd, packages/modules/Connectivity,
-  hardware/…, vendor/…**: adaptations for the 3.10 kernel and this hardware
+  incoming SMS and call state never show up
+- **packages/modules/Wifi**: ignore WPA3 "transition disable" when the driver
+  has no SAE support
+- **build/make, build/soong**: the release ART runtime option, 32-bit
+  cameraserver, and keeping library folders out of Soong's generated
+  filesystems
+- **hardware/qcom-caf (common, msm8916 audio/display/media, wlan),
+  hardware/interfaces**: build fixes for the msm8916 HALs on Android 15
+- **vendor/qcom/opensource/power**: msm8916 support and core parking on
+  screen off
+- **system/core, external/icu, vendor/lineage, device/lineage/sepolicy**:
+  adaptations for the 3.10 kernel and this hardware
 
 ## Building
 
 ```
-repo init -u https://github.com/LineageOS/android.git -b lineage-20.0
+repo init -u https://github.com/LineageOS/android.git -b lineage-22.2 --git-lfs -g default,-pixel-extra
 # copy manifests/*.xml from this repository into .repo/local_manifests/
 repo sync
-bash device/huawei/kiwi/patches/apply-patches.sh
+bash device/huawei/kiwi/patches/apply-patches.sh lineage-22.2
 source build/envsetup.sh
-lunch lineage_kiwi-userdebug
+lunch lineage_kiwi-bp1a-userdebug
 mka bacon
 ```
 
-Flash the zip from TWRP. If you use Magisk, flash it again after every ROM
-update, since the update replaces the patched boot image.
+## Installing
+
+Flash the zip from TWRP. Coming from another ROM or another Android version,
+wipe data first. If you use Magisk, flash it again after every ROM update,
+since the update replaces the patched boot image.
 
 ## Kernel / vendor
 
 - Kernel: [android_kernel_huawei_kiwi](https://github.com/Shaheddan/android_kernel_huawei_kiwi)
-  (branch `lineage-20-ebpf`): 3.10.108 with eBPF, PSI, cgroup v2/kernfs,
-  FunctionFS AIO (adbd) and `IFA_FLAGS` netlink support backported, plus a
-  fix so SELinux labels cgroup2 inodes used in migration permission checks.
+  (branch `lineage-22.2`): 3.10.108 with eBPF, PSI, cgroup v2/kernfs,
+  FunctionFS AIO (adbd) and `IFA_FLAGS` netlink support backported,
+  `renameat2` with `RENAME_NOREPLACE`, per-file SELinux labels on bpffs, the
+  FunctionFS AIO cancel fix that makes `adb root` reconnect, and for 22.2
+  charge cycle counting in the vm-bms.
 - Vendor: [proprietary_vendor_huawei_kiwi](https://github.com/Shaheddan/proprietary_vendor_huawei_kiwi)
-  (branch `lineage-20`).
+  (branch `lineage-22.2`), with the shims patched into the blobs.
+- SELinux: [android_device_qcom_sepolicy-legacy](https://github.com/Shaheddan/android_device_qcom_sepolicy-legacy)
+  (branch `lineage-22.2`).
 
 ## Credits
 
 - LineageOS team (kiwi and msm8916 platform work)
-- acroreiser, whose LeEco Le 2 (s2) 3.10 kernel with eBPF/PSI backports was
-  the reference for this kernel's backports
-- The HTC One A9 (hiae) Android 13 tree, used as a boot reference
+- acroreiser, whose LeEco Le 2 (s2) 3.10 kernel and device trees were the
+  main reference for this kernel's backports and for Android 14 and 15
+- The HTC One A9 (hiae) tree, used as a boot reference
+- TipzTeam, for the msm8916 sepolicy-legacy tree this port's SELinux policy
+  is built on
 - niclimcy's wt88047x trees and the cyanogen/Motorola msm8916-common trees,
   used as references in earlier versions of this port
