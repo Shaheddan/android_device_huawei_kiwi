@@ -4,3 +4,13 @@ allow hal_power_default gesture_sysfs:file { getattr open read write };
 allow servicemanager hal_power_default:dir search;
 allow servicemanager hal_power_default:file { read open };
 allow servicemanager hal_power_default:process getattr;
+
+# Touch and launch boost (power-8916.c): wake fast cores through core_ctl,
+# GPU clock floor through kgsl, CPU clock floors through msm_performance.
+r_dir_file(hal_power_default, sysfs_devices_system_cpu)
+allow hal_power_default sysfs_devices_system_cpu:file w_file_perms;
+r_dir_file(hal_power_default, sysfs_kgsl)
+allow hal_power_default sysfs_kgsl:file w_file_perms;
+r_dir_file(hal_power_default, sysfs_msm_perf)
+allow hal_power_default sysfs_msm_perf:file w_file_perms;
+get_prop(hal_power_default, vendor_kiwi_perf_prop)
