@@ -158,9 +158,9 @@ on boot
 # boot finds the trial still open, the phone restarted by itself during it:
 # go back to Max and let the Performance page say why.
 on kiwi-perf && property:persist.vendor.kiwi.perf.trial=1
+    setprop vendor.kiwi.perf.fallback ${persist.vendor.kiwi.perf.profile}
     setprop persist.vendor.kiwi.perf.profile max
     setprop persist.vendor.kiwi.perf.trial 0
-    setprop vendor.kiwi.perf.fallback 1
 
 on kiwi-perf
     setprop vendor.kiwi.perf.apply ${persist.vendor.kiwi.perf.profile:-smooth}
