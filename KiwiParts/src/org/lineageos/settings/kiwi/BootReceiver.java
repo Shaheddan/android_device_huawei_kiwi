@@ -24,6 +24,8 @@ public class BootReceiver extends BroadcastReceiver {
         BatteryHealth.update(context, BatteryHealth.stickyBattery(context));
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
             HealthSummaryProvider.notifyChanged(context);
+            // Performance: start the 3 minute count of an overclock profile on trial.
+            PerfProfiles.onBootCompleted(context);
         }
     }
 }
