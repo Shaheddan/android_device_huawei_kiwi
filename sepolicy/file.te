@@ -14,3 +14,6 @@ type sysfs_mmc_block, sysfs_type, fs_type;
 
 # The touch driver's /sys/board_properties (virtualkeys.cyttsp5_mt), see kiwi_dontaudit.te.
 type sysfs_virtual_keys, sysfs_type, fs_type;
+
+# Swap to storage: the swap file in /data/vendor/swap (kiwi_swap.te)
+type kiwi_swap_data_file, file_type, data_file_type;

@@ -62,3 +62,7 @@
 # sysfs_battery_supply when ueventd restorecons /sys, overriding the genfscon label; an exact
 # path is more specific, so this wins.
 /sys/devices/soc\.0/78b8000\.i2c/i2c-4/4-006b/power_supply/battery/factory_diag  u:object_r:sysfs_bypass_charging:s0
+
+# Swap to storage (Settings > System > Performance > Memory), kiwi_swap.te
+/(vendor|system/vendor)/bin/kiwi-swapfile\.sh                                    u:object_r:kiwi_swap_exec:s0
+/data/vendor/swap(/.*)?                                                          u:object_r:kiwi_swap_data_file:s0
