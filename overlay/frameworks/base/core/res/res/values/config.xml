@@ -238,4 +238,11 @@
     <string-array name="config_biometric_sensors" translatable="false">
         <item>0:2:15</item>
     </string-array>
+
+    <!-- Cached (background) processes Android keeps, about half of them apps. Android
+         allows 1024 because it freezes cached apps, which needs the cgroup v2 freezer this
+         3.10 kernel doesn't have, so here they keep running. lmkd (on PSI) closes them
+         when memory runs short; this only caps how many can wait. 32 suits 2 GB.
+         Settings > System > Performance > Memory can set fewer or more. -->
+    <integer name="config_customizedMaxCachedProcesses">32</integer>
 </resources>
