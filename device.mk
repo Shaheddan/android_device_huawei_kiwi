@@ -68,6 +68,17 @@ PRODUCT_PACKAGES += \
     libqcomvoiceprocessing \
     tinymix
 
+# Dolby Atmos (DAX3): the effect, the spatial sound effect and the Dolby service.
+# KiwiParts drives them from Settings > Sound & vibration > Dolby Atmos.
+PRODUCT_PACKAGES += \
+    libswdap \
+    libmsstwrapper \
+    vendor.dolby.hardware.dms@2.0-service
+
+# Dolby takes the music apps' equalizer button and the effect on the output mix;
+# AudioFX would fight it for both.
+TARGET_EXCLUDES_AUDIOFX := true
+
 # Audio configuration
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/audio/aanc_tuning_mixer.txt:$(TARGET_COPY_OUT_VENDOR)/etc/aanc_tuning_mixer.txt \
@@ -302,6 +313,7 @@ PRODUCT_COPY_FILES += \
 
 # Soong Namespace
 PRODUCT_SOONG_NAMESPACES += \
+    device/huawei/kiwi/dolby \
     device/huawei/kiwi/init \
     device/huawei/kiwi/libshims \
     device/huawei/kiwi/libwcnss_qmi \
