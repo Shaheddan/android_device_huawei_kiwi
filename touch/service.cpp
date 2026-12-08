@@ -1,55 +1,40 @@
 /*
- * Copyright (C) 2019 The LineageOS Project
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * SPDX-FileCopyrightText: The LineageOS Project
+ * SPDX-License-Identifier: Apache-2.0
  */
 
-#define LOG_TAG "vendor.lineage.touch@1.0-service.kiwi"
-
-#include <android-base/logging.h>
-#include <hidl/HidlTransportSupport.h>
+#define LOG_TAG "vendor.lineage.touch-service.kiwi"
 
 #include "GloveMode.h"
 #include "TouchscreenGesture.h"
 
-using ::android::OK;
-using ::android::sp;
+#include <android-base/logging.h>
+#include <android/binder_manager.h>
+#include <android/binder_process.h>
 
-using ::vendor::lineage::touch::V1_0::IGloveMode;
-using ::vendor::lineage::touch::V1_0::ITouchscreenGesture;
-using ::vendor::lineage::touch::V1_0::implementation::GloveMode;
-using ::vendor::lineage::touch::V1_0::implementation::TouchscreenGesture;
+using aidl::vendor::lineage::touch::GloveMode;
+using aidl::vendor::lineage::touch::TouchscreenGesture;
 
 int main() {
-    sp<IGloveMode> gloveMode = new GloveMode();
-    android::sp<ITouchscreenGesture> touchscreenGesture = new TouchscreenGesture();
+    binder_status_t status = STATUS_OK;
 
-    android::hardware::configureRpcThreadpool(1, true /*callerWillJoin*/);
+    ABinderProcess_setThreadPoolMaxThreadCount(0);
 
-    if (gloveMode->registerAsService() != OK) {
-        LOG(ERROR) << "Cannot register glove mode HAL service.";
-        return 1;
-    }
+    // Both are declared in the VINTF fragment, so both are always registered: a declared
+    // service that never shows up would leave its clients waiting for it. The calls report
+    // an error if the touch driver lacks the node, as the HIDL service did.
+    std::shared_ptr<GloveMode> gm = ndk::SharedRefBase::make<GloveMode>();
+    if (!gm->isSupported()) LOG(WARNING) << "No glove mode node";
+    const std::string gm_instance = std::string(GloveMode::descriptor) + "/default";
+    status = AServiceManager_addService(gm->asBinder().get(), gm_instance.c_str());
+    CHECK_EQ(status, STATUS_OK) << "Failed to add service " << gm_instance << " " << status;
 
-    if (touchscreenGesture->registerAsService() != android::OK) {
-        LOG(ERROR) << "Cannot register touchscreen gesture HAL service.";
-        return 1;
-    }
+    std::shared_ptr<TouchscreenGesture> tg = ndk::SharedRefBase::make<TouchscreenGesture>();
+    if (!tg->isSupported()) LOG(WARNING) << "No gesture node";
+    const std::string tg_instance = std::string(TouchscreenGesture::descriptor) + "/default";
+    status = AServiceManager_addService(tg->asBinder().get(), tg_instance.c_str());
+    CHECK_EQ(status, STATUS_OK) << "Failed to add service " << tg_instance << " " << status;
 
-    LOG(INFO) << "Touchscreen HAL service ready.";
-
-    android::hardware::joinRpcThreadpool();
-
-    LOG(ERROR) << "Touchscreen HAL service failed to join thread pool.";
-    return 1;
+    ABinderProcess_joinThreadPool();
+    return EXIT_FAILURE;  // should not reach
 }

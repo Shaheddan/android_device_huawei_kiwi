@@ -1,18 +1,11 @@
 /*
- * Copyright (C) 2019 The LineageOS Project
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * SPDX-FileCopyrightText: The LineageOS Project
+ * SPDX-License-Identifier: Apache-2.0
  */
+
+#define LOG_TAG "vendor.lineage.touch-service.kiwi"
+
+#include <unistd.h>
 
 #include <android-base/file.h>
 #include <android-base/logging.h>
@@ -20,45 +13,41 @@
 
 #include "GloveMode.h"
 
+namespace aidl {
 namespace vendor {
 namespace lineage {
 namespace touch {
-namespace V1_0 {
-namespace implementation {
 
+// Huawei's synaptics driver raises its signal threshold for gloves through this node.
 constexpr const char kControlPath[] = "/sys/touch_screen/glove_func/signal_disparity";
 
-GloveMode::GloveMode() {
-    mHasGloveMode = !access(kControlPath, F_OK);
+bool GloveMode::isSupported() {
+    return !access(kControlPath, F_OK);
 }
 
-// Methods from ::vendor::lineage::touch::V1_0::IGloveMode follow.
-Return<bool> GloveMode::isEnabled() {
+ndk::ScopedAStatus GloveMode::getEnabled(bool* _aidl_return) {
     std::string buf;
 
-    if (!mHasGloveMode) return false;
-
+    *_aidl_return = false;
     if (!android::base::ReadFileToString(kControlPath, &buf)) {
         LOG(ERROR) << "Failed to read " << kControlPath;
-        return false;
+        return ndk::ScopedAStatus::fromExceptionCode(EX_SERVICE_SPECIFIC);
     }
 
-    return std::stoi(android::base::Trim(buf)) == 1;
+    *_aidl_return = android::base::Trim(buf) == "1";
+    return ndk::ScopedAStatus::ok();
 }
 
-Return<bool> GloveMode::setEnabled(bool enabled) {
-    if (!mHasGloveMode) return false;
-
-    if (!android::base::WriteStringToFile((enabled ? "1" : "0"), kControlPath)) {
+ndk::ScopedAStatus GloveMode::setEnabled(bool enabled) {
+    if (!android::base::WriteStringToFile(enabled ? "1" : "0", kControlPath)) {
         LOG(ERROR) << "Failed to write " << kControlPath;
-        return false;
+        return ndk::ScopedAStatus::fromExceptionCode(EX_SERVICE_SPECIFIC);
     }
 
-    return true;
+    return ndk::ScopedAStatus::ok();
 }
 
-}  // namespace implementation
-}  // namespace V1_0
 }  // namespace touch
 }  // namespace lineage
 }  // namespace vendor
+}  // namespace aidl

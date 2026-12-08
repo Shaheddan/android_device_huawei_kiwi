@@ -1,0 +1,2 @@
+# Glove mode and wake gestures live in the Huawei touch driver's sysfs nodes.
+allow hal_lineage_touch_default gesture_sysfs:file rw_file_perms;
