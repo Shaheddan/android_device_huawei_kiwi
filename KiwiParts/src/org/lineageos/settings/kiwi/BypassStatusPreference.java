@@ -83,8 +83,6 @@ public class BypassStatusPreference extends Preference {
                 : KiwiStyle.secondaryContainerHigh(c);
         final int fill = mLow ? KiwiStyle.error(c) : KiwiStyle.primary(c);
         final int glyph = mLow ? KiwiStyle.onError(c) : KiwiStyle.onPrimary(c);
-        // The back wave is the fill colour at half strength over the empty track.
-        final int wave = (fill & 0x00FFFFFF) | 0x80000000;
 
         final View cardView = holder.findViewById(R.id.status_card);
         final TextView chip = (TextView) holder.findViewById(R.id.status_chip);
@@ -127,7 +125,11 @@ public class BypassStatusPreference extends Preference {
 
         final BatteryAnimationView battery =
                 (BatteryAnimationView) holder.findViewById(R.id.battery_view);
-        battery.setColors(track, fill, wave, glyph, KiwiStyle.primary(c));
+        // The badge stands out from the card: secondary on the bypass (primary) card.
+        battery.setColors(track, fill,
+                active ? KiwiStyle.secondaryContainer(c) : KiwiStyle.primaryContainer(c),
+                active ? KiwiStyle.onSecondaryContainer(c) : KiwiStyle.onPrimaryContainer(c),
+                cardColor);
         battery.setBattery(mState, mPercent);
 
         final GradientDrawable chipBg = new GradientDrawable();

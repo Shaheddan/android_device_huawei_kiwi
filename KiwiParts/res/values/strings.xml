@@ -141,6 +141,7 @@
     <string name="perf_game_meta_needs">Needs the %1$s profile above, then a restart</string>
     <string name="perf_game_meta_waiting">Games get Max until %1$s runs as your profile</string>
     <string name="perf_after_restart">%1$s after a restart</string>
+    <string name="perf_starts_after_restart">Starts after a restart</string>
     <string name="perf_fell_back_status">%1$s was turned off</string>
     <string name="perf_live_hint">Live clock speeds, updated every second</string>
     <string name="perf_little">Little cores</string>
