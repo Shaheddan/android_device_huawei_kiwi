@@ -1,4 +1,7 @@
-# LineageOS 20 platform patches for kiwi (Honor 5X)
+# Platform patches for kiwi (Honor 5X)
+
+One set per LineageOS branch (`lineage-23.2`, `lineage-22.2`, `lineage-21`,
+`lineage-20`); `apply-patches.sh` uses `lineage-23.2` unless told otherwise.
 
 Changes kiwi needs outside the device tree: camera HALv1 support (frameworks/av,
 frameworks/base), legacy RIL SIM activation (frameworks/opt/telephony), Wi-Fi
@@ -9,5 +12,22 @@ fix, and the 3.10-kernel eBPF/network adaptations.
 2. From the top of the tree: `bash device/huawei/kiwi/patches/apply-patches.sh`
 3. `source build/envsetup.sh && lunch lineage_kiwi-userdebug && mka bacon`
 
-Kernel: https://github.com/Shaheddan/android_kernel_huawei_kiwi (lineage-20-ebpf)
-Vendor: https://github.com/Shaheddan/proprietary_vendor_huawei_kiwi (lineage-20)
+Kernel: https://github.com/Shaheddan/android_kernel_huawei_kiwi (lineage-23.2)
+Vendor: https://github.com/Shaheddan/proprietary_vendor_huawei_kiwi (lineage-23.2)
+
+## lineage-23.2 (Android 16 QPR2)
+
+The 22.2 set carried over. What had to change for 23.2:
+
+- frameworks/av: Android 16 QPR2 swapped the camera clients' rotation
+  override for a CameraCompatibilityInfo and dropped supportsCameraApi(),
+  which CameraManager needs to send HALv1 devices through the legacy shim
+  (0007 ports the HALv1 client and brings it back).
+- frameworks/base: the legacy shim follows the same change and stubs the
+  new ICameraDeviceUser.startStreaming() (0004).
+- vendor/qcom/opensource/power: the power HAL is built from Android.bp now,
+  so power-8916.c is picked through the board platform select.
+- hardware/qcom-caf/wlan: wcnss_service moved to Android.bp; the WCNSS_QMI
+  fix moved with it.
+- build/soong: fsgen keeps the partition prefix in destDir, so the library
+  check strips it first.
