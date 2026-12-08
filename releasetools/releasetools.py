@@ -17,6 +17,9 @@ import re
 def FullOTA_Assertions(info):
   AddTrustZoneAssertion(info, info.input_zip)
 
+def FullOTA_InstallBegin(info):
+  AddRepartition(info)
+
 def IncrementalOTA_Assertions(info):
   AddTrustZoneAssertion(info, info.input_zip)
 
@@ -28,3 +31,37 @@ def AddTrustZoneAssertion(info, input_zip):
     if len(versions) and '*' not in versions:
       cmd = 'assert(kiwi.verify_trustzone(' + ','.join(['"%s"' % tz for tz in versions]) + ') == "1");'
       info.script.AppendExtra(cmd)
+
+# Android 16 needs a 5 GB /system; kiwi ships with 2.5 GB. A phone still on the stock
+# layout is repartitioned (after asking with the volume keys) before anything is written;
+# one already on the new layout goes straight on. See recovery/kiwi_repart.h.
+REPARTITION = """ui_print(" ");
+ui_print("Checking the partition layout...");
+ifelse(kiwi.partition_layout() == "new",
+  ui_print("Partitions are already set up for Android 16 (5 GB /system)."),
+  (
+    kiwi.partition_layout() == "old" || abort("E3001: This phone's partition table is not the one kiwi ships with. Nothing was changed.");
+    kiwi.repartition_blocker() == "" || abort("E3002: For the first Android 16 install the ROM zip can't be on internal storage, because the repartition erases it. Copy the zip to the SD card (or use ADB sideload) and flash it from there. Nothing was changed.");
+    ui_print(" ");
+    ui_print("Android 16 needs a bigger /system:");
+    ui_print("5 GB instead of 2.5 GB.");
+    ui_print(" ");
+    ui_print("Repartitioning ERASES ALL DATA on the phone,");
+    ui_print("including internal storage (photos, downloads).");
+    ui_print("The SD card is not touched. Back up first!");
+    ui_print(" ");
+    ui_print("Volume UP   = repartition and erase");
+    ui_print("Volume DOWN = cancel, nothing changes");
+    ui_print("(cancels by itself after 60 seconds)");
+    kiwi.volume_key("60") == "up" || abort("Cancelled: nothing was changed.");
+    ui_print("Repartitioning...");
+    kiwi.repartition();
+    ui_print("Done: /system 5 GB, /cache 128 MB.");
+    ui_print("/data is empty; it is set up at the first boot.");
+    ui_print(" ")
+  ));
+"""
+
+def AddRepartition(info):
+  info.script.AppendExtra(REPARTITION)
+

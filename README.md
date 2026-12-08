@@ -117,6 +117,26 @@ Flash the zip from TWRP. Coming from another ROM or another Android version,
 wipe data first. If you use Magisk, flash it again after every ROM update,
 since the update replaces the patched boot image.
 
+### First Android 16 install: repartition
+
+Android 16 (lineage-23.2) needs a 5 GB /system; kiwi ships with 2.5 GB, which
+also leaves no room for GApps. The ROM zip checks the partition table first:
+
+- Already on the new layout: it goes straight on.
+- On the stock layout: it asks with the volume keys (Up = repartition, Down or
+  60 seconds = cancel, nothing changed). Repartitioning **erases /data,
+  including internal storage**; the SD card is not touched. /cache becomes
+  128 MB, the unused cust partition 1 MB, and /data gets the rest (about 8.8
+  GB). Only partitions 22-26 move; their names, numbers and GUIDs stay, and the
+  FRP (config) partition's data is copied over. /data is set up at the first
+  boot.
+- Anything else: it stops without changing anything.
+
+For that first install the zip has to be flashed from the SD card or with ADB
+sideload, not from internal storage (which is erased). The repartitioner is in
+`recovery/kiwi_repart.cpp` (edify functions in `recovery/recovery_updater.cpp`,
+the script step in `releasetools/releasetools.py`).
+
 ## Kernel / vendor
 
 - Kernel: [android_kernel_huawei_kiwi](https://github.com/Shaheddan/android_kernel_huawei_kiwi)

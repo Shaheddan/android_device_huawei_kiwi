@@ -10,7 +10,7 @@ LOCAL_C_INCLUDES := \
     bootable/recovery/otautil/include \
     bootable/deprecated-ota/updater/include
 
-LOCAL_SRC_FILES := recovery_updater.cpp
+LOCAL_SRC_FILES := recovery_updater.cpp kiwi_repart.cpp
 LOCAL_MODULE := librecovery_updater_kiwi
 # kiwi: Android 14 builds every vendor module VNDK-style, without the old global
 # include dirs (libhardware, media plugin/OMX, EGL); request them explicitly.
