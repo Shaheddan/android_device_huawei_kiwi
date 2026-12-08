@@ -8,46 +8,33 @@
     <string name="kiwi_state_selected">Selected</string>
     <string name="kiwi_state_not_selected">Not selected</string>
 
-    <!-- ==== Battery health (Settings > Battery > Battery health) ==== -->
+    <!-- ==== Battery health (Settings > Battery > Battery health), Android 16 page ==== -->
     <string name="health_title">Battery health</string>
-    <string name="health_intro">View battery health status and tips to extend your battery\'s lifespan</string>
-    <string name="health_status_normal">Normal</string>
-    <string name="health_status_reduced">Reduced</string>
-    <string name="health_status_unknown">Not set up</string>
-    <string name="health_status_reduced_detail">Your battery holds noticeably less charge than when it was new. Replacing it would restore battery life.</string>
-    <string name="health_status_unknown_detail">Add the battery\'s history under Battery capacity to see its health.</string>
-    <string name="health_badge_description">Battery health: %1$s</string>
-    <string name="health_footer">Batteries degrade over time and last fewer hours between charges.</string>
-
-    <!-- Battery capacity card -->
-    <string name="capacity_title">Battery capacity</string>
-    <string name="capacity_value">%1$d%%</string>
-    <string name="capacity_not_set">Not set up</string>
-    <string name="capacity_body">This is an estimated percentage of charge the battery can currently hold compared to when it was new.</string>
-    <string name="capacity_decrease">Battery capacity decreases over time.</string>
-    <string name="capacity_threshold">Replacing the battery is recommended below %1$d%%</string>
-    <string name="capacity_cycles_label">Charge cycles</string>
-    <string name="capacity_cycles_about">About %1$s</string>
-    <string name="capacity_cycles_counted">%1$s counted by this phone since %2$s</string>
-    <string name="capacity_cycles_not_counted">Estimated from how the phone was used</string>
-    <string name="capacity_age_label">Battery age</string>
-    <string name="capacity_now_label">Capacity now</string>
-    <string name="capacity_now_value">About %1$s of %2$s mAh</string>
-    <string name="capacity_how">This phone can\'t measure its battery\'s capacity directly. It estimates it from the charge cycles it counts and the battery\'s age.</string>
-    <string name="capacity_setup_body">This phone can\'t measure its battery\'s capacity directly, so it estimates it from the charge cycles it counts and the battery\'s age. Tell it when the battery was new to see the estimate.</string>
-    <string name="capacity_setup">Set up</string>
-    <string name="capacity_edit">Edit battery history</string>
-
-    <string name="age_less_than_month">Less than a month</string>
-    <string name="age_years_months">%1$s, %2$s</string>
-    <plurals name="age_years">
-        <item quantity="one">%d year</item>
-        <item quantity="other">%d years</item>
-    </plurals>
-    <plurals name="age_months">
-        <item quantity="one">%d month</item>
-        <item quantity="other">%d months</item>
-    </plurals>
+    <string name="health_capacity">Battery capacity</string>
+    <string name="health_tips">Battery health tips</string>
+    <string name="health_tips_body" formatted="false">Keep it cool. Heat wears a battery fastest, so take the case off for long gaming or charging sessions.\n\nDon\'t keep it full. Charging optimization can stop at 80%, so the battery spends less time at 100%.\n\nStore it half charged. If you put the phone away for weeks, leave it at around 50%.</string>
+    <string name="health_footer">This phone\'s fuel gauge can\'t measure the battery\'s capacity, so battery health is estimated from the battery\'s age and the charge cycles the phone counts.</string>
+    <string name="health_normal">Normal</string>
+    <string name="health_reduced">Reduced</string>
+    <string name="health_replace">Replacement recommended</string>
+    <string name="health_normal_body">Your battery is working normally.</string>
+    <string name="health_reduced_body">Your battery holds noticeably less charge than when it was new.</string>
+    <string name="health_replace_body">Your battery has lost a lot of its capacity. A new one would last much longer.</string>
+    <string name="health_holds">It holds about %1$d%% of the charge it held when new.</string>
+    <string name="health_unknown">Not set up</string>
+    <string name="health_unknown_body">Tell the phone when this battery was new to see its health.</string>
+    <string name="health_set_up">Set up</string>
+    <string name="health_history">Battery history</string>
+    <string name="health_src_estimate">Estimated from the battery\'s age and charge cycles: about %1$s mAh of the %2$s mAh it held when new.</string>
+    <string name="health_how_estimated">This phone can\'t measure its battery\'s capacity directly. It estimates it from the charge cycles it counts and the battery\'s age, once it knows when the battery was new.</string>
+    <string name="health_cycles">Charge cycles</string>
+    <string name="health_cycles_about">About %1$s</string>
+    <string name="health_cycles_counted">%1$s counted by this phone since %2$s</string>
+    <string name="health_new_since">New since</string>
+    <string name="health_design">Capacity when new</string>
+    <string name="health_mah">%1$s mAh</string>
+    <string name="health_summary">%1$s · about %2$d%% capacity</string>
+    <string name="health_summary_unknown">Not set up</string>
 
     <!-- Battery history dialog -->
     <string name="history_title">Battery history</string>
@@ -60,22 +47,8 @@
     <string name="usage_rarely">Rarely, as a spare phone</string>
     <string name="history_save">Save</string>
 
-    <!-- Battery health tips card -->
-    <string name="tips_title">Battery health tips</string>
-    <string name="tip_heat_title">Keep it cool</string>
-    <string name="tip_heat_body">Heat wears a battery fastest. Use and charge the phone between 0 and 35 °C, and avoid charging it somewhere hot, like a car in the sun or under a pillow.</string>
-    <string name="tip_full_title">Don\'t keep it full</string>
-    <string name="tip_full_body">Hours at full charge age the battery. Charging optimization can hold it at a lower level while the phone stays plugged in.</string>
-    <string name="tip_storage_title">Store it half charged</string>
-    <string name="tip_storage_body">If you won\'t use the phone for weeks, leave the battery about half charged and turn the phone off. Top it up every few months so it never drains completely.</string>
-    <string name="tip_drain_title">Use less power every day</string>
-    <string name="tip_drain_body">Lower brightness, a shorter screen timeout and Battery Saver mean fewer charge cycles, which slows wear. Try not to run the battery all the way down.</string>
-
     <!-- Charging optimization row -->
     <string name="optimization_title">Charging optimization</string>
-    <string name="optimization_off">Off</string>
-    <string name="optimization_limit">Limit to %1$d%%</string>
-    <string name="optimization_hold">Hold current level</string>
 
     <!-- ==== Charging optimization page (bypass charging) ==== -->
     <string name="bypass_intro">Run the phone straight from the charger instead of charging the battery, so it isn\'t kept at a high charge while plugged in.</string>
@@ -616,4 +589,32 @@
     <string name="screen_saturation">Saturation</string>
     <string name="screen_contrast">Contrast</string>
     <string name="screen_warmth">Warmth</string>
+
+    <!-- ==== Extreme Charging Mode (Settings > Battery > Extreme Charging Mode) ==== -->
+    <string name="extreme_title">Extreme Charging Mode</string>
+    <string name="extreme_about" formatted="false">When your battery is below 50%, you can turn on Extreme Charging Mode to temporarily pause background activity like app updates for a faster charge. You\'ll still receive calls, texts and notifications.</string>
+    <string name="extreme_turn_on">Turn on now</string>
+    <string name="extreme_turn_off">Turn off</string>
+    <string name="extreme_state_on">On · increasing your charging speed</string>
+    <string name="extreme_state_ready" formatted="false">Ready while your battery is below 50%</string>
+    <string name="extreme_need_charger">Connect a charger to use it</string>
+    <string name="extreme_need_no_bypass">Turn off Hold current level first</string>
+    <string name="extreme_need_below" formatted="false">Only available when the battery is below 50%</string>
+    <string name="extreme_what">What changes while it\'s on</string>
+    <string name="extreme_what_body" formatted="false">· App updates, backups, syncs and other background jobs wait until it turns off.\n· Calls, texts and notifications keep coming in.\n· The charging current is never lowered: the charger keeps charging as fast as it did.\n· It turns itself off at 50%, when you unplug, or when Hold current level goes on.</string>
+    <string name="extreme_tile_add">Add to Quick Settings</string>
+    <string name="extreme_tile_add_summary">Turn it on from the notification shade while charging</string>
+    <string name="extreme_footer">For the best results, use a 2 A wall charger, like the one that came with the phone. The phone keeps watching the battery temperature and keeps the battery within a safe range.</string>
+    <string name="extreme_tile">Extreme charging</string>
+    <string name="extreme_tile_on">On</string>
+    <string name="extreme_tile_off">Off</string>
+    <string name="extreme_tile_unavailable" formatted="false">Below 50% on a charger</string>
+    <string name="extreme_tile_bypass">Hold current level is on</string>
+    <string name="extreme_summary_on">On · increasing your charging speed</string>
+    <string name="extreme_summary_off">Increase your charging speed</string>
+
+    <!-- Charging optimization summary in Settings > Battery -->
+    <string name="chg_summary_bypass">Hold current level</string>
+    <string name="chg_summary_off">Off</string>
+    <string name="chg_summary_limit">Limit to %1$d%%</string>
 </resources>

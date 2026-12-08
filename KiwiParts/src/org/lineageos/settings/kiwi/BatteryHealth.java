@@ -1,3 +1,8 @@
+/*
+ * SPDX-FileCopyrightText: The LineageOS Project
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package org.lineageos.settings.kiwi;
 
 import android.content.Context;
@@ -7,13 +12,15 @@ import android.content.SharedPreferences;
 import android.os.BatteryManager;
 
 /**
- * Battery health estimate for kiwi.
+ * Battery health for kiwi.
  *
  * The PM8916 fuel gauge is voltage-mode with no coulomb counter, so this phone cannot
- * measure its battery's real full capacity the way a Pixel does. What it can give is a real
- * charge-cycle count: the vm-bms adds up every rise in charge and counts a cycle per 100 %
- * (kernel "qcom,batt-aging-comp"), keeps it in the PMIC, and the bq24296m driver passes it to
- * the health HAL, so it arrives here as BatteryManager.EXTRA_CYCLE_COUNT.
+ * measure its battery's real full capacity: the current it reports is worked out from the
+ * voltage, and adding it up over a charge (as the Galaxy phones do) would only add up that
+ * guess. What it can give is a real charge-cycle count: the vm-bms adds up every rise in
+ * charge and counts a cycle per 100 % (kernel "qcom,batt-aging-comp"), keeps it in the PMIC,
+ * and the bq24296m driver passes it to the health HAL, so it arrives here as
+ * BatteryManager.EXTRA_CYCLE_COUNT.
  *
  * Capacity = 100 % - calendar wear - cycle wear:
  *  - calendar wear grows with the square root of the battery's age (the passivation layer
@@ -29,8 +36,6 @@ final class BatteryHealth {
 
     /** HB396481EBC (ATL): charge_full_design = 3000000 uAh on the 2026-10-23 probe. */
     static final int DESIGN_MAH = 3000;
-    /** Pixel's rule: Normal at or above 80 % of the design capacity, Reduced below. */
-    static final int NORMAL_MIN_PCT = 80;
     /** A battery estimated below this still works; the model is not trusted any lower. */
     static final int LOWEST_PCT = 40;
 
@@ -43,10 +48,6 @@ final class BatteryHealth {
     static final int USAGE_RARELY = 2;
     /** Full cycles a day for each answer (a daily phone uses about three quarters a day). */
     private static final double[] CYCLES_PER_DAY = { 0.75, 0.35, 0.1 };
-
-    static final int STATUS_UNKNOWN = 0;
-    static final int STATUS_NORMAL = 1;
-    static final int STATUS_REDUCED = 2;
 
     static final double DAY_MS = 24d * 60 * 60 * 1000;
     static final double YEAR_MS = 365.25 * DAY_MS;
@@ -65,7 +66,7 @@ final class BatteryHealth {
     /** What the page shows. -1 means "not known". */
     static final class Estimate {
         boolean setUp;
-        int status = STATUS_UNKNOWN;
+        /** Estimated capacity in % of the design capacity. */
         int capacityPct = -1;
         int capacityMah = -1;
         /** Cycles the phone counted itself since {@link #countStart}. */
@@ -105,6 +106,9 @@ final class BatteryHealth {
         if (kernel < 0) {
             return last < 0 ? -1 : offset + last;
         }
+        if (kernel == last && p.contains(KEY_COUNT_START)) {
+            return offset + kernel;   // nothing new; battery broadcasts come often
+        }
 
         final SharedPreferences.Editor e = p.edit();
         if (last >= 0 && kernel < last) {
@@ -122,6 +126,11 @@ final class BatteryHealth {
         e.putInt(KEY_KERNEL_LAST, kernel);
         e.apply();
         return total;
+    }
+
+    /** Called from the app process on every battery update: keeps the cycle count. */
+    static void onBattery(Context c, Intent battery) {
+        update(c, battery);
     }
 
     static Estimate estimate(Context c, Intent battery) {
@@ -155,7 +164,6 @@ final class BatteryHealth {
         e.capacityPct = (int) Math.round(Math.max(LOWEST_PCT, Math.min(100, 100 - loss)));
         // To the nearest 10 mAh: the estimate is not more precise than that.
         e.capacityMah = Math.round(DESIGN_MAH * e.capacityPct / 1000f) * 10;
-        e.status = e.capacityPct >= NORMAL_MIN_PCT ? STATUS_NORMAL : STATUS_REDUCED;
         return e;
     }
 
@@ -178,17 +186,47 @@ final class BatteryHealth {
             e.putInt(KEY_PRE_COUNTED, 0);
         }
         e.apply();
-        HealthSummaryProvider.notifyChanged(c);
     }
 
-    static int statusLabel(int status) {
-        switch (status) {
-            case STATUS_NORMAL:
-                return R.string.health_status_normal;
-            case STATUS_REDUCED:
-                return R.string.health_status_reduced;
-            default:
-                return R.string.health_status_unknown;
+    // ---- words and colours ---------------------------------------------------------
+
+    /** 0 = normal (80% and up), 1 = reduced (70-79%), 2 = replace (below 70%), -1 unknown. */
+    static int band(int health) {
+        if (health < 0) return -1;
+        if (health >= 80) return 0;
+        if (health >= 70) return 1;
+        return 2;
+    }
+
+    private static final int[] GOOD = {0xFF2F6B3E, 0xFFC2EFC9, 0xFF9BD5A6, 0xFF264D31};
+    private static final int[] AMBER = {0xFF8A6100, 0xFFFFDF99, 0xFFF1C46B, 0xFF5A4300};
+    private static final int[] RED = {0xFFBA1A1A, 0xFFFFDAD6, 0xFFFFB4AB, 0xFF93000A};
+
+    /**
+     * {colour, container} for a health %: green from 85%, blending to amber at 75% and to red
+     * at 65% and below.
+     */
+    static int[] colors(float health, boolean night) {
+        final int o = night ? 2 : 0;
+        if (health < 0) return new int[] {GOOD[o], GOOD[o + 1]};
+        if (health >= 85) return new int[] {GOOD[o], GOOD[o + 1]};
+        if (health >= 75) {
+            final float k = (85 - health) / 10f;
+            return new int[] {PerfWidgets.mix(GOOD[o], AMBER[o], k), PerfWidgets.mix(GOOD[o + 1], AMBER[o + 1], k)};
         }
+        if (health >= 65) {
+            final float k = (75 - health) / 10f;
+            return new int[] {PerfWidgets.mix(AMBER[o], RED[o], k), PerfWidgets.mix(AMBER[o + 1], RED[o + 1], k)};
+        }
+        return new int[] {RED[o], RED[o + 1]};
+    }
+
+    /** The one-line summary in Settings > Battery. */
+    static String summary(Context c) {
+        final Estimate e = estimate(c, stickyBattery(c));
+        if (!e.setUp) return c.getString(R.string.health_summary_unknown);
+        final int[] words = {R.string.health_normal, R.string.health_reduced, R.string.health_replace};
+        return c.getString(R.string.health_summary, c.getString(words[band(e.capacityPct)]),
+                e.capacityPct);
     }
 }
