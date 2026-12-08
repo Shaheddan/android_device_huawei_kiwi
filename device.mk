@@ -330,9 +330,11 @@ PRODUCT_PACKAGES += \
     com.android.future.usb.accessory
 
 # Vibrator
+# Android 16 dropped the HIDL vibrator. LineageOS's legacy AIDL service drives the same
+# libhardware module (timed_output) the 1.0 passthrough HAL used.
 PRODUCT_PACKAGES += \
-    android.hardware.vibrator@1.0-impl \
-    android.hardware.vibrator@1.0-service
+    android.hardware.vibrator-service.legacy \
+    vibrator.default
 
 # Wifi
 # The Wi-Fi HAL writes WIFI_DRIVER_FW_PATH_STA to /sys/module/wlan/parameters/fwpath, which
