@@ -148,6 +148,7 @@ $(call soong_config_set,qtipower,mode_ext_lib,libpowermode-ext-kiwi)
 
 # Properties
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
+TARGET_PRODUCT_PROP += $(DEVICE_PATH)/product.prop
 
 # Qualcomm support
 BOARD_USES_QC_TIME_SERVICES := true
