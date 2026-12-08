@@ -7,8 +7,6 @@
 
 DEVICE_PATH := device/huawei/kiwi
 
-TARGET_SPECIFIC_HEADER_PATH := $(DEVICE_PATH)/include
-
 # Architecture
 TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-a
@@ -141,10 +139,12 @@ BOARD_PERSISTIMAGE_PARTITION_SIZE := 67108864
 BOARD_FLASH_BLOCK_SIZE := 131072 # blockdev --getbsz /dev/block/mmcblk0p19
 
 # Power
-TARGET_USES_INTERACTION_BOOST := true
-TARGET_TAP_TO_WAKE_NODE := /sys/touch_screen/tap_to_wake
+# LineageOS 23 builds the QTI power HAL from Android.bp, so these are soong
+# config variables now instead of TARGET_* board flags.
+$(call soong_config_set_bool,qtipower,interaction_boost,true)
+$(call soong_config_set,qtipower,tap_to_wake_node,/sys/touch_screen/tap_to_wake)
 # GAME mode for the gaming boost (power/power-mode.cpp, power-8916.c)
-TARGET_POWERHAL_MODE_EXT := $(DEVICE_PATH)/power/power-mode.cpp
+$(call soong_config_set,qtipower,mode_ext_lib,libpowermode-ext-kiwi)
 
 # Properties
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
@@ -190,7 +190,7 @@ BOARD_SEPOLICY_M4DEFS += \
 TARGET_VNDK_USE_CORE_VARIANT := true
 
 # Vendor Init
-TARGET_INIT_VENDOR_LIB := libinit_kiwi
+$(call soong_config_set,libinit,vendor_init_lib,libinit_kiwi)
 
 # Vold
 TARGET_USE_CUSTOM_LUN_FILE_PATH := /sys/devices/platform/msm_hsusb/gadget/lun%d/file
@@ -208,9 +208,10 @@ WIFI_DRIVER_FW_PATH_STA := "sta"
 WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 WPA_SUPPLICANT_VERSION := VER_0_8_X
 TARGET_DISABLE_WCNSS_CONFIG_COPY := true
-TARGET_USES_QCOM_WCNSS_QMI := true
 TARGET_USES_WCNSS_CTRL := true
-TARGET_PROVIDES_WCNSS_QMI := true
+# wcnss_service reads its MAC through kiwi's own libwcnss_qmi (dlopened).
+$(call soong_config_set_bool,wcnss_service,uses_qcom_wcnss_qmi,true)
+$(call soong_config_set_bool,wcnss_service,provides_qcom_wcnss_qmi,true)
 
 # inherit from the proprietary version
 -include vendor/huawei/kiwi/BoardConfigVendor.mk
