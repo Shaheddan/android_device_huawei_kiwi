@@ -31,3 +31,8 @@ The 22.2 set carried over. What had to change for 23.2:
   fix moved with it.
 - build/soong: fsgen keeps the partition prefix in destDir, so the library
   check strips it first.
+- frameworks/base 0006-0007 and packages/apps/Settings: the Galaxy phones'
+  Android 16 Battery page (Battery and Charging groups, Battery health,
+  Charging optimization and Extreme Charging Mode entries that open
+  KiwiParts' pages) and Extreme Charging Mode (lock screen text, jobs that
+  can wait held while kiwi_extreme_charging is 1), renamed for kiwi.
