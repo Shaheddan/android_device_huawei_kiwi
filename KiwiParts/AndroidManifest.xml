@@ -15,6 +15,27 @@
         android:persistent="true"
         android:theme="@style/Theme.SubSettingsBase">
 
+        <!-- Settings > Display > Lock screen styles (CaveArt), listed there by Settings
+             itself (IA_SETTINGS tile). -->
+        <activity
+            android:name=".LockscreenActivity"
+            android:label="@string/lockscreen_title"
+            android:icon="@drawable/ic_settings_lockscreen"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.display" />
+            <meta-data
+                android:name="com.android.settings.icon"
+                android:resource="@drawable/ic_settings_lockscreen" />
+            <meta-data
+                android:name="com.android.settings.summary"
+                android:resource="@string/lockscreen_tile_summary" />
+        </activity>
+
         <!-- Settings > Battery > Battery health (the Settings patch adds the entry). -->
         <activity
             android:name=".BatteryHealthActivity"

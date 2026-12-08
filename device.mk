@@ -160,6 +160,11 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     FlipFlap
 
+# Lock screen styles: CaveArt, plus Vector and NeoZygisk for the switch in Settings >
+# Display to install (caveart/), like on the Galaxy phones.
+PRODUCT_PACKAGES += \
+    CaveArt
+
 # FM
 PRODUCT_PACKAGES += \
     FMRadio \

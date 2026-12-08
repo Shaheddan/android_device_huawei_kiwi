@@ -1,0 +1,10 @@
+# Settings > Display > Lock screen styles (Kiwi Parts) sets vendor.kiwi.caveart.on or
+# vendor.kiwi.caveart.off to a new value each time the switch is turned on or off.
+# ksud runs in KernelSU-Next's own domain, the same way KernelSU-Next starts it at boot.
+# On: install the kiwi_caveart module, which sets up NeoZygisk, Vector and CaveArt.
+# Off: remove it; its uninstall.sh takes out what it added at the next restart.
+on property:vendor.kiwi.caveart.on=*
+    exec_background u:r:ksu:s0 root -- /data/adb/ksud module install /system_ext/etc/caveart/kiwi_caveart.zip
+
+on property:vendor.kiwi.caveart.off=*
+    exec_background u:r:ksu:s0 root -- /data/adb/ksud module uninstall kiwi_caveart
