@@ -39,7 +39,7 @@ The 22.2 set carried over. What had to change for 23.2:
 
 ### Kiwi Android 16 build fixes
 
-The 23.2 series contains 51 patches across 19 projects. Apply it once to
+The 23.2 series contains 52 patches across 20 projects. Apply it once to
 a clean, synced 23.2 tree using the helper above. The target used for the
 December 29 build was `lineage_kiwi-bp4a-userdebug`.
 
@@ -54,3 +54,39 @@ The device tree includes the QCamera changes, the CaveArt prebuilt check
 and the two HIDL defaults in the device framework matrix. Run
 `m sepolicy_test check-vintf-all` to check the resulting userdebug build.
 Boot, hardware behavior and runtime SELinux denials still need device tests.
+
+### Android 16 boot work in progress
+
+The kernel branch includes WIPEONFORK and KEEPONFORK for Bionic. The
+fork probe passed in TWRP. The SELinux reader recognizes NLMSG records
+in version 30 policy. It keeps the legacy netlink checks and does not
+implement new per-message extended permission enforcement.
+
+WF3 labels vendor libui for the in-process graphics HAL and limits the
+cache formatting rule to e2fs and the cache block device. The Connectivity
+patch selects the legacy BPF path only on kiwi when the reported kernel
+release starts with 5.4.300-3.10.108-eureka-next. The targeted checks for
+sepolicy_test and com.android.tethering passed. A full boot remains unverified.
+
+### Legacy boot images
+
+The December 29 build omitted the legacy Qualcomm DT table. Do not flash
+the unmodified output. The manual helper creates a new image and leaves
+the input and OTA untouched. It does not automate build integration or
+produce a signed update. Use the boot.img extracted from the intended OTA
+and the kernel output directory containing Image, dtc and all 46 Kiwi DTBs.
+Run from the Android source root with Python 3 and host GCC.
+
+```sh
+python3 device/huawei/kiwi/tools/kiwi_legacy_boot.py boot boot.img "$KOBJ" boot-kiwi.img
+```
+
+The boot path checks the packed QCDT v2 table against the known 276-entry
+table. A different table needs review. The separate twrp mode accepts only
+the original 64 MiB recovery dump used for this port. It retains the recovery
+DT and ramdisk and omits the unused partition tail. Use the WF1 kernel output
+to reproduce the tested recovery. The WF2 kernel was tested for Android boot.
+
+```sh
+python3 device/huawei/kiwi/tools/kiwi_legacy_boot.py twrp kiwi_twrp_original.img "$WF1_OBJ" twrp-kiwi.img
+```

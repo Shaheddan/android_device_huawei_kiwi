@@ -1,1 +1,7 @@
 allow fsck fsc_block_device:blk_file rw_file_perms;
+
+# Kiwi uses first-boot ext4 formatting for its separate cache partition.
+allow e2fs cache_block_device:blk_file { open read write getattr ioctl };
+allowxperm e2fs cache_block_device:blk_file ioctl {
+    BLKROGET BLKDISCARD BLKPBSZGET BLKDISCARDZEROES BLKSECDISCARD
+};
