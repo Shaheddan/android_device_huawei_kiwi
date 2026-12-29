@@ -36,3 +36,21 @@ The 22.2 set carried over. What had to change for 23.2:
   Charging optimization and Extreme Charging Mode entries that open
   KiwiParts' pages) and Extreme Charging Mode (lock screen text, jobs that
   can wait held while kiwi_extreme_charging is 1), renamed for kiwi.
+
+### Kiwi Android 16 build fixes
+
+The 23.2 series contains 51 patches across 19 projects. Apply it once to
+a clean, synced 23.2 tree using the helper above. The target used for the
+December 29 build was `lineage_kiwi-bp4a-userdebug`.
+
+- The last two camera patches update the HAL1 torch preview in frameworks/av
+  and Surface construction in frameworks/base.
+- The display patch provides the legacy CAF header to msm8916 consumers.
+- The Kiwi SELinux patch applies to device/qcom/sepolicy-legacy. It splits
+  labels for paths on different partitions and updates the related transitions.
+  The shared repository stays unchanged for other devices.
+
+The device tree includes the QCamera changes, the CaveArt prebuilt check
+and the two HIDL defaults in the device framework matrix. Run
+`m sepolicy_test check-vintf-all` to check the resulting userdebug build.
+Boot, hardware behavior and runtime SELinux denials still need device tests.
