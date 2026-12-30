@@ -39,7 +39,7 @@ The 22.2 set carried over. What had to change for 23.2:
 
 ### Kiwi Android 16 build fixes
 
-The 23.2 series contains 52 patches across 20 projects. Apply it once to
+The 23.2 series contains 54 patches across 20 projects. Apply it once to
 a clean, synced 23.2 tree using the helper above. The target used for the
 December 29 build was `lineage_kiwi-bp4a-userdebug`.
 
@@ -67,6 +67,20 @@ cache formatting rule to e2fs and the cache block device. The Connectivity
 patch selects the legacy BPF path only on kiwi when the reported kernel
 release starts with 5.4.300-3.10.108-eureka-next. The targeted checks for
 sepolicy_test and com.android.tethering passed. A full boot remains unverified.
+
+WF4 labels vendor libbinder and selects the 4.19 program variants for
+`offload.o` on the same Kiwi kernel. The phone still rebooted at the Honor
+logo before the boot animation.
+
+WF5 labels the vendor graphics allocator 2.0, 3.0 and 4.0 libraries for
+both ABIs. BoardConfig enables `kiwi_netd.legacy_skb_stats` for `netd.o`.
+The stats code uses the older packet accounting path without reading
+unsupported socket and GSO fields. The 25Q2 network checks stay in place.
+
+Apply all three Connectivity patches in order on a fresh checkout. The
+WF5 SELinux and Tethering targets passed. The packaged ingress and egress
+stats programs passed the instruction checks. The final WF5 system image
+and phone boot still need testing.
 
 ### Legacy boot images
 

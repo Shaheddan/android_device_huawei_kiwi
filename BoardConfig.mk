@@ -48,6 +48,8 @@ TARGET_KERNEL_SOURCE := kernel/huawei/kiwi
 TARGET_KERNEL_ARCH := arm64
 TARGET_KERNEL_HEADER_ARCH := arm64
 TARGET_KERNEL_CONFIG := kiwi-64_defconfig
+# The Kiwi 3.10 BPF backport ends its skb context at data_end.
+$(call soong_config_set_bool,kiwi_netd,legacy_skb_stats,true)
 TARGET_KERNEL_CLANG_COMPILE := false
 
 # Audio
