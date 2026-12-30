@@ -39,7 +39,7 @@ The 22.2 set carried over. What had to change for 23.2:
 
 ### Kiwi Android 16 build fixes
 
-The 23.2 series contains 54 patches across 20 projects. Apply it once to
+The 23.2 series contains 55 patches across 20 projects. Apply it once to
 a clean, synced 23.2 tree using the helper above. The target used for the
 December 29 build was `lineage_kiwi-bp4a-userdebug`.
 
@@ -79,8 +79,17 @@ unsupported socket and GSO fields. The 25Q2 network checks stay in place.
 
 Apply all three Connectivity patches in order on a fresh checkout. The
 WF5 SELinux and Tethering targets passed. The packaged ingress and egress
-stats programs passed the instruction checks. The final WF5 system image
-and phone boot still need testing.
+stats programs passed the instruction checks. WF5 reached the boot
+animation on the phone but did not complete boot before a manual restart.
+
+WF6 adds the third `system/core` patch. On Kiwi's 3.10.108 eureka-next
+kernel it tolerates ENOENT for the missing blkio controller and retries
+a rejected cpuset mount with `noprefix`. A failed retry still follows
+normal error handling. These changes aim to let init reach cgroup2 setup.
+
+The init and libprocessgroup_setup targets built. The first binary check
+could not find the full cpuset option string. The mount behavior and boot
+still need testing on the phone.
 
 ### Legacy boot images
 
