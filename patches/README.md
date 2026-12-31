@@ -10,7 +10,7 @@ fix, and the 3.10-kernel eBPF/network adaptations.
 
 1. Put the files from `manifests/` into `.repo/local_manifests/` and `repo sync`.
 2. From the top of the tree: `bash device/huawei/kiwi/patches/apply-patches.sh`
-3. `source build/envsetup.sh && lunch lineage_kiwi-userdebug && mka bacon`
+3. `source build/envsetup.sh && lunch lineage_kiwi-bp4a-userdebug && mka bacon`
 
 Kernel: https://github.com/Shaheddan/android_kernel_huawei_kiwi (lineage-23.2)
 Vendor: https://github.com/Shaheddan/proprietary_vendor_huawei_kiwi (lineage-23.2)
@@ -53,7 +53,8 @@ December 29 build was `lineage_kiwi-bp4a-userdebug`.
 The device tree includes the QCamera changes, the CaveArt prebuilt check
 and the two HIDL defaults in the device framework matrix. Run
 `m sepolicy_test check-vintf-all` to check the resulting userdebug build.
-Boot, hardware behavior and runtime SELinux denials still need device tests.
+The denials logged on the phone until 1 January 2027 have been worked through,
+the main README lists what came out of it.
 
 ### Blur
 
