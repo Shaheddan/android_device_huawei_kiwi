@@ -6,6 +6,7 @@
 package org.lineageos.settings.kiwi;
 
 import android.app.AlertDialog;
+import android.app.WallpaperManager;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -13,11 +14,16 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.ParcelFileDescriptor;
 import android.os.PowerManager;
 import android.os.SystemProperties;
+import android.util.Log;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+
+import java.io.IOException;
+import java.io.InputStream;
 
 /**
  * Settings > Display > Lock screen styles: CaveArt, built into the ROM, on Vector and
@@ -28,6 +34,8 @@ import androidx.preference.PreferenceFragmentCompat;
  */
 public class LockscreenSettingsFragment extends PreferenceFragmentCompat
         implements Preference.OnPreferenceChangeListener {
+
+    private static final String TAG = "KiwiLockscreen";
 
     static final String PROP_ENABLED = "persist.vendor.kiwi.caveart";
     static final String PROP_STATE = "persist.vendor.kiwi.caveart.state";
@@ -60,9 +68,44 @@ public class LockscreenSettingsFragment extends PreferenceFragmentCompat
     }
 
     /** A removal goes through while the phone restarts (the module's uninstall.sh). */
-    static void onBootCompleted() {
-        if (!isEnabled() && "removing".equals(SystemProperties.get(PROP_STATE))) {
+    static void onBootCompleted(Context context) {
+        if (isEnabled()) {
+            provideWallpaper(context);
+        } else if ("removing".equals(SystemProperties.get(PROP_STATE))) {
             SystemProperties.set(PROP_STATE, "off");
+        }
+    }
+
+    /**
+     * CaveArt has no wallpapers of its own: it copies the file of the one that is set, and
+     * without any every page in it stays empty. The ROM's default wallpaper is a resource and
+     * has no such file, so set that same picture as a normal wallpaper. Nothing looks
+     * different, and a wallpaper somebody chose is left alone.
+     */
+    private static void provideWallpaper(Context context) {
+        final Context c = context.getApplicationContext();
+        // setStream() waits until the picture has been cropped: not on the UI thread.
+        new Thread(() -> {
+            try {
+                final WallpaperManager wm = c.getSystemService(WallpaperManager.class);
+                if (wm == null || wm.getWallpaperInfo() != null  // a live wallpaper
+                        || hasFile(wm, WallpaperManager.FLAG_SYSTEM)
+                        || hasFile(wm, WallpaperManager.FLAG_LOCK)) {
+                    return;
+                }
+                try (InputStream in = WallpaperManager.openDefaultWallpaper(
+                        c, WallpaperManager.FLAG_SYSTEM)) {
+                    if (in != null) wm.setStream(in);
+                }
+            } catch (IOException | RuntimeException e) {
+                Log.w(TAG, "no wallpaper for CaveArt", e);
+            }
+        }, "lockscreen-wallpaper").start();
+    }
+
+    private static boolean hasFile(WallpaperManager wm, int which) throws IOException {
+        try (ParcelFileDescriptor file = wm.getWallpaperFile(which)) {
+            return file != null;
         }
     }
 
@@ -122,6 +165,8 @@ public class LockscreenSettingsFragment extends PreferenceFragmentCompat
         mFollowing = on;
         mHandler.removeCallbacksAndMessages(null);
         if (on) {
+            final Context c = getContext();
+            if (c != null) provideWallpaper(c);
             showProgress(true);
             mHandler.postDelayed(this::tick, POLL_MS);
         } else {

@@ -27,8 +27,9 @@ public class BootReceiver extends BroadcastReceiver {
             ExtremeCharging.onBoot(context);
             // Performance: start the 3 minute count of an overclock profile on trial.
             PerfProfiles.onBootCompleted(context);
-            // Lock screen styles: a removal finishes while the phone restarts.
-            LockscreenSettingsFragment.onBootCompleted();
+            // Lock screen styles: a removal finishes while the phone restarts, and CaveArt
+            // needs a wallpaper to work with.
+            LockscreenSettingsFragment.onBootCompleted(context);
         }
     }
 }

@@ -637,7 +637,7 @@
     <string name="lockscreen_state_no_ksu">KernelSU-Next isn\'t set up: install the KernelSU-Next manager, open it once, then try again</string>
     <string name="lockscreen_state_removing">Turned off. The modules it added go away at the next restart</string>
     <string name="lockscreen_open_title">Open CaveArt</string>
-    <string name="lockscreen_open_summary">Pick clock styles, wallpapers and effects</string>
+    <string name="lockscreen_open_summary">Pick clock styles, wallpapers and effects. To add a photo, swipe up on the bar at the bottom and tap +</string>
     <string name="lockscreen_manager_title">Install KernelSU-Next first</string>
     <string name="lockscreen_manager_message">CaveArt needs root. This phone\'s kernel already has KernelSU-Next, but its manager app isn\'t installed.\n\n1. Install the KernelSU-Next manager\n2. Open it once\n3. Come back here and turn this on</string>
     <string name="lockscreen_manager_get">Get the app</string>
