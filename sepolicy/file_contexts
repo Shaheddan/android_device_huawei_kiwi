@@ -80,6 +80,8 @@
 # /odm and /vendor/odm, which left these as vendor_file. system_server then can't read
 # odm_mac_permissions.xml and drops every signature rule: System UI, Settings, Phone and
 # Bluetooth end up as normal apps and crash (black screen after the boot animation).
+# The rest of the folder (passwd, group) is readable for everyone, as in /vendor/etc.
+/system/vendor/odm/etc(/.*)?                                                     u:object_r:vendor_configs_file:s0
 /system/vendor/odm/etc/selinux/odm_sepolicy\.cil                                 u:object_r:sepolicy_file:s0
 /system/vendor/odm/etc/selinux/odm_file_contexts                                 u:object_r:file_contexts_file:s0
 /system/vendor/odm/etc/selinux/odm_seapp_contexts                                u:object_r:seapp_contexts_file:s0
