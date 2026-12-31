@@ -39,7 +39,7 @@ The 22.2 set carried over. What had to change for 23.2:
 
 ### Kiwi Android 16 build fixes
 
-The 23.2 series contains 61 patches across 24 projects. Apply it once to
+The 23.2 series contains 62 patches across 24 projects. Apply it once to
 a clean, synced 23.2 tree using the helper above. The target used for the
 December 29 build was `lineage_kiwi-bp4a-userdebug`.
 
@@ -103,6 +103,19 @@ The next tests ran small changes on top of the installed WF6 build:
   policy files under /system/vendor/odm had the label vendor_file,
   PackageManager couldn't read odm_mac_permissions.xml and dropped all
   signature rules, so System UI, Settings, Phone and Bluetooth crashed.
+- With those labels corrected the phone boots to a working screen.
+
+Still broken in that build, and what was found:
+
+- Battery: the level drops to 0% after about 30 seconds. init starts vm_bms
+  in the bootstrap mount namespace and keeps it there, and the test only
+  replaced the linker config of the default one. system/linkerconfig 0001
+  covers both.
+- Wi-Fi: hardware/interfaces 0002 (the HAL lost the chip mode it had just
+  configured, so wlan0 was never handed to the framework).
+- qsee, ipa, display, location, camera and perfd had no folders on /data.
+  They are made by init.kiwi.data.rc in /system/etc/init now.
+- Bluetooth and some Settings pages still crash; the cause isn't known yet.
 
 What these results changed:
 
@@ -117,9 +130,9 @@ What these results changed:
 - frameworks/native 0001 and bionic 0001: fall back when the kernel has no
   epoll_pwait2 or close_range.
 
-The cgroup, linker config and /metadata changes were confirmed on the phone
-as files on top of WF6. The odm labels and the other patches still need a
-boot test, and the full set has not been built yet.
+The cgroup, linker config, /metadata and odm label changes were confirmed on
+the phone as files on top of WF6. The other patches need the next build, and
+the full set has not been built yet.
 
 ### Legacy boot images
 
