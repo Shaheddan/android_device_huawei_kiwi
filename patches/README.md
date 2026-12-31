@@ -39,7 +39,7 @@ The 22.2 set carried over. What had to change for 23.2:
 
 ### Kiwi Android 16 build fixes
 
-The 23.2 series contains 66 patches across 24 projects. Apply it once to
+The 23.2 series contains 68 patches across 25 projects. Apply it once to
 a clean, synced 23.2 tree using the helper above. The target used for the
 December 29 build was `lineage_kiwi-bp4a-userdebug`.
 
@@ -141,22 +141,19 @@ the full set has not been built yet.
 
 ### Legacy boot images
 
-The December 29 build omitted the legacy Qualcomm DT table. Do not flash
-the unmodified output. The manual helper creates a new image and leaves
-the input and OTA untouched. It does not automate build integration or
-produce a signed update. Use the boot.img extracted from the intended OTA
-and the kernel output directory containing Image, dtc and all 46 Kiwi DTBs.
-Run from the Android source root with Python 3 and host GCC.
+kiwi's bootloader takes the device trees from a Qualcomm dt.img (QCDT) inside
+boot.img. LineageOS 23.0 dropped the code that puts it there, so the first
+23.2 builds had a boot.img that couldn't boot. Two patches bring it back:
+build/make 0003 (boot.img, recovery.img and the OTA) and system/tools/mkbootimg
+0001 (`--dt`). `mka bacon` makes a zip that can be flashed as it is, and
+releasetools.py stops the build when boot.img has no device tree.
 
-```sh
-python3 device/huawei/kiwi/tools/kiwi_legacy_boot.py boot boot.img "$KOBJ" boot-kiwi.img
-```
+Checked against the image that was put together by hand for the first boots:
+dt.img from the 23.2 kernel is the same file (276 entries, 46 device trees)
+and boot.img is packed the same way. A full build with it is still to come.
 
-The boot path checks the packed QCDT v2 table against the known 276-entry
-table. A different table needs review. The separate twrp mode accepts only
-the original 64 MiB recovery dump used for this port. It retains the recovery
-DT and ramdisk and omits the unused partition tail. Use the WF1 kernel output
-to reproduce the tested recovery. The WF2 kernel was tested for Android boot.
+`tools/kiwi_legacy_boot.py` is only needed for images that were made without
+these patches, and to put another kernel into the TWRP image:
 
 ```sh
 python3 device/huawei/kiwi/tools/kiwi_legacy_boot.py twrp kiwi_twrp_original.img "$WF1_OBJ" twrp-kiwi.img
