@@ -39,7 +39,7 @@ The 22.2 set carried over. What had to change for 23.2:
 
 ### Kiwi Android 16 build fixes
 
-The 23.2 series contains 68 patches across 25 projects. Apply it once to
+The 23.2 series contains 69 patches across 25 projects. Apply it once to
 a clean, synced 23.2 tree using the helper above. The target used for the
 December 29 build was `lineage_kiwi-bp4a-userdebug`.
 
@@ -144,12 +144,15 @@ Still broken in that build, and what was found:
   old FUSE session. After a normal restart it worked. Most likely gone together
   with the restarts (frameworks/base 0009).
 
-Sensors, both cameras, the SIM, the Wi-Fi driver and the fingerprint HAL
-were found by Android. They have not been tested in use.
+The first full build with the whole set (31 December 2026) installs over WF6
+without a wipe and boots. Two things don't work in it:
 
-The cgroup, linker config, /metadata and odm label changes were confirmed on
-the phone as files on top of WF6. The other patches need the next build, and
-the full set has not been built yet.
+- Calls and SMS don't come in, and a call has no sound. The RIL needs the SIM
+  activation from frameworks/opt/telephony 0001, but Android 16 emptied the
+  method that sends it (RadioSimProxy.setUiccSubscription), so the request sat
+  in the queue without ever leaving the phone app. 0002 puts it back. Not
+  tested on the phone yet.
+- The Wi-Fi hotspot doesn't start and Settings crashes. Not looked into yet.
 
 ### Legacy boot images
 
@@ -162,7 +165,7 @@ releasetools.py stops the build when boot.img has no device tree.
 
 Checked against the image that was put together by hand for the first boots:
 dt.img from the 23.2 kernel is the same file (276 entries, 46 device trees)
-and boot.img is packed the same way. A full build with it is still to come.
+and boot.img is packed the same way. The build of 31 December boots with it.
 
 `tools/kiwi_legacy_boot.py` is only needed for images that were made without
 these patches, and to put another kernel into the TWRP image:
