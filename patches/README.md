@@ -39,7 +39,7 @@ The 22.2 set carried over. What had to change for 23.2:
 
 ### Kiwi Android 16 build fixes
 
-The 23.2 series contains 55 patches across 20 projects. Apply it once to
+The 23.2 series contains 61 patches across 24 projects. Apply it once to
 a clean, synced 23.2 tree using the helper above. The target used for the
 December 29 build was `lineage_kiwi-bp4a-userdebug`.
 
@@ -82,14 +82,39 @@ WF5 SELinux and Tethering targets passed. The packaged ingress and egress
 stats programs passed the instruction checks. WF5 reached the boot
 animation on the phone but did not complete boot before a manual restart.
 
-WF6 adds the third `system/core` patch. On Kiwi's 3.10.108 eureka-next
-kernel it tolerates ENOENT for the missing blkio controller and retries
-a rejected cpuset mount with `noprefix`. A failed retry still follows
-normal error handling. These changes aim to let init reach cgroup2 setup.
+WF6 added the third `system/core` patch to get past the missing blkio
+controller. It had no effect on the phone: the kernel reports a 4.9
+release to init, the patch only accepted 3.10 and 5.4, and netd kept
+aborting because cgroup2 was never mounted. The fourth patch replaces it.
 
-The init and libprocessgroup_setup targets built. The first binary check
-could not find the full cpuset option string. The mount behavior and boot
-still need testing on the phone.
+The next two tests ran small changes on top of the installed WF6 build:
+
+- With the cgroup setup fixed, cgroup2 is mounted and netd starts.
+  system_server then stopped because Gatekeeper was missing. Android 16
+  writes a Treble linker config for every device, so the vendor blobs
+  couldn't find the libraries in /system/lib.
+- With the non-Treble linker config back, Gatekeeper, the RIL, qseecomd,
+  netmgrd and the camera daemon run and system_server starts all of its
+  services. It stops in systemReady because the RANGING permission isn't
+  defined. That permission sits behind a feature flag, and kiwi had no
+  /metadata folder to keep the flags in.
+
+What these results changed:
+
+- system/core 0004: warn and carry on when a cgroup can't be set up, mount
+  cpuset without cpuset_v2_mode, use the v1 memory cgroup.
+- system/linkerconfig 0001: the Android 15 config for devices launched
+  before API 26.
+- device tree: a tmpfs on /metadata.
+- packages/modules/Connectivity 0004: mm-pp-daemon loads libmeminfo and may
+  not read ro.build.version.sdk_full, which made the BPF headers abort it.
+- system/memory/libmeminfo 0001: check the GPU memory map before opening it.
+- frameworks/native 0001 and bionic 0001: fall back when the kernel has no
+  epoll_pwait2 or close_range.
+
+The cgroup and linker config changes were confirmed on the phone as files
+on top of WF6. The rest still needs a boot test, and the full set has not
+been built yet. The phone has not completed an Android 16 boot so far.
 
 ### Legacy boot images
 
