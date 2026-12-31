@@ -261,6 +261,7 @@ PRODUCT_PACKAGES += \
     init.class_main.sh \
     kiwi-swapfile.sh \
     init.qcom.rc \
+    init.kiwi.data.rc \
     init.qcom.power.rc \
     init.qcom.usb.rc \
     init.recovery.qcom.rc \
