@@ -87,7 +87,7 @@ controller. It had no effect on the phone: the kernel reports a 4.9
 release to init, the patch only accepted 3.10 and 5.4, and netd kept
 aborting because cgroup2 was never mounted. The fourth patch replaces it.
 
-The next two tests ran small changes on top of the installed WF6 build:
+The next tests ran small changes on top of the installed WF6 build:
 
 - With the cgroup setup fixed, cgroup2 is mounted and netd starts.
   system_server then stopped because Gatekeeper was missing. Android 16
@@ -98,6 +98,11 @@ The next two tests ran small changes on top of the installed WF6 build:
   services. It stops in systemReady because the RANGING permission isn't
   defined. That permission sits behind a feature flag, and kiwi had no
   /metadata folder to keep the flags in.
+- With a tmpfs on /metadata, Android 16 finished booting for the first time
+  (sys.boot_completed after 73 seconds). The screen stayed black: the odm
+  policy files under /system/vendor/odm had the label vendor_file,
+  PackageManager couldn't read odm_mac_permissions.xml and dropped all
+  signature rules, so System UI, Settings, Phone and Bluetooth crashed.
 
 What these results changed:
 
@@ -105,16 +110,16 @@ What these results changed:
   cpuset without cpuset_v2_mode, use the v1 memory cgroup.
 - system/linkerconfig 0001: the Android 15 config for devices launched
   before API 26.
-- device tree: a tmpfs on /metadata.
+- device tree: a tmpfs on /metadata, and labels for the odm policy files.
 - packages/modules/Connectivity 0004: mm-pp-daemon loads libmeminfo and may
   not read ro.build.version.sdk_full, which made the BPF headers abort it.
 - system/memory/libmeminfo 0001: check the GPU memory map before opening it.
 - frameworks/native 0001 and bionic 0001: fall back when the kernel has no
   epoll_pwait2 or close_range.
 
-The cgroup and linker config changes were confirmed on the phone as files
-on top of WF6. The rest still needs a boot test, and the full set has not
-been built yet. The phone has not completed an Android 16 boot so far.
+The cgroup, linker config and /metadata changes were confirmed on the phone
+as files on top of WF6. The odm labels and the other patches still need a
+boot test, and the full set has not been built yet.
 
 ### Legacy boot images
 
