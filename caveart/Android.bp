@@ -7,7 +7,7 @@
 // CaveArt by shinichi-c, built in with his OK, runs on two KernelSU-Next modules by
 // JingMatrix: Vector (Xposed framework) and NeoZygisk (GPL-3.0, sources in NOTICE).
 // The app is always there; nothing hooks System UI until the switch is turned on, which
-// installs the kiwi_caveart module below (it sets up the other two).
+// installs both and the kiwi_caveart module below.
 
 // GitHub refuses files over 100 MB, so the 257 MB APK is kept in three parts and put
 // back together here. It goes in untouched, still signed by its developer, so his newer
@@ -41,15 +41,18 @@ android_app_import {
 }
 
 // Photos access for picking wallpapers, granted up front.
+// The name matters: without filename Soong installs a file under its module name, and Android
+// skips everything in this folder that doesn't end in .xml.
 prebuilt_etc {
     name: "default-permissions-caveart",
     src: "default-permissions-caveart.xml",
+    filename: "default-permissions-caveart.xml",
     sub_dir: "default-permissions",
     product_specific: true,
 }
 
-// The KernelSU-Next module the switch installs (module/), the two it sets up, and the
-// init triggers that run ksud for the switch.
+// What the switch installs: our own KernelSU-Next module (module/), NeoZygisk and Vector. Then
+// the script that does it and the init triggers that run it. setup.sh expects these names.
 genrule {
     name: "kiwi_caveart_zip",
     tools: ["soong_zip"],
@@ -71,6 +74,7 @@ prebuilt_etc {
 prebuilt_etc {
     name: "caveart_neozygisk",
     src: "NeoZygisk.zip",
+    filename: "NeoZygisk.zip",
     sub_dir: "caveart",
     system_ext_specific: true,
 }
@@ -78,6 +82,15 @@ prebuilt_etc {
 prebuilt_etc {
     name: "caveart_vector",
     src: "Vector.zip",
+    filename: "Vector.zip",
+    sub_dir: "caveart",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "caveart_setup_script",
+    src: "setup.sh",
+    filename: "setup.sh",
     sub_dir: "caveart",
     system_ext_specific: true,
 }
@@ -95,6 +108,7 @@ phony {
         "caveart_setup_module",
         "caveart_neozygisk",
         "caveart_vector",
+        "caveart_setup_script",
         "init.caveart.rc",
     ],
 }

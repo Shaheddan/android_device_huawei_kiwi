@@ -34,6 +34,7 @@ fi
 # System UI started before CaveArt was switched on: restart it once to load the hooks.
 if [ -n "$changed" ]; then
     log "CaveArt switched on, restarting System UI"
-    pkill -x com.android.systemui
+    # by its full name: pkill -x only knows the last 15 letters of an app's name
+    kill $(/system/bin/pidof com.android.systemui)
 fi
 setprop persist.vendor.kiwi.caveart.state active
