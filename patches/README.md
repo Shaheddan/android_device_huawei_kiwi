@@ -132,10 +132,13 @@ Still broken in that build, and what was found:
 - qsee, ipa, display, location, camera and perfd had no folders on /data.
   They are made by init.kiwi.data.rc in /system/etc/init now.
 
-- CaveArt stayed empty: NeoZygisk.zip and Vector.zip were installed under other
-  names, init killed the setup before it got to them, and its permission file
-  had no .xml ending. caveart/setup.sh does the whole setup now. Not tested on
-  the phone yet.
+- CaveArt did nothing: NeoZygisk.zip and Vector.zip were installed under other
+  names and init killed the setup before it got to them. caveart/setup.sh does
+  the whole setup now. Tried on the phone: both modules run on the 3.10 kernel
+  and CaveArt loads into System UI.
+- The CaveArt app stayed empty: this APK has no wallpapers in it, so it only
+  lists a copy of the one that is set, and the default wallpaper has no file to
+  copy. KiwiParts sets the default as a normal wallpaper when CaveArt is on.
 - Internal storage "Can't load content" in the file manager, seen once in the
   session after such a restart of Android. The storage service couldn't end its
   old FUSE session. After a normal restart it worked. Most likely gone together
