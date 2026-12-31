@@ -132,6 +132,15 @@ Still broken in that build, and what was found:
 - qsee, ipa, display, location, camera and perfd had no folders on /data.
   They are made by init.kiwi.data.rc in /system/etc/init now.
 
+- CaveArt stayed empty: NeoZygisk.zip and Vector.zip were installed under other
+  names, init killed the setup before it got to them, and its permission file
+  had no .xml ending. caveart/setup.sh does the whole setup now. Not tested on
+  the phone yet.
+- Internal storage "Can't load content" in the file manager, seen once in the
+  session after such a restart of Android. The storage service couldn't end its
+  old FUSE session. After a normal restart it worked. Most likely gone together
+  with the restarts (frameworks/base 0009).
+
 Sensors, both cameras, the SIM, the Wi-Fi driver and the fingerprint HAL
 were found by Android. They have not been tested in use.
 
