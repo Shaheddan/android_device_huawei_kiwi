@@ -39,7 +39,7 @@ The 22.2 set carried over. What had to change for 23.2:
 
 ### Kiwi Android 16 build fixes
 
-The 23.2 series contains 64 patches across 24 projects. Apply it once to
+The 23.2 series contains 66 patches across 24 projects. Apply it once to
 a clean, synced 23.2 tree using the helper above. The target used for the
 December 29 build was `lineage_kiwi-bp4a-userdebug`.
 
@@ -54,6 +54,13 @@ The device tree includes the QCamera changes, the CaveArt prebuilt check
 and the two HIDL defaults in the device framework matrix. Run
 `m sepolicy_test check-vintf-all` to check the resulting userdebug build.
 Boot, hardware behavior and runtime SELinux denials still need device tests.
+
+### Blur
+
+Settings > Display > Blur effects turns blur on (packages/apps/Settings 0004,
+the switch from the Galaxy A builds). It is off on a new install:
+`ro.sf.blurs_off_by_default` in system.prop makes WindowManager store "off"
+on the first boot (frameworks/base 0010). Not tested on the phone yet.
 
 ### Android 16 boot work in progress
 
