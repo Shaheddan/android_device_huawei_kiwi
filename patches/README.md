@@ -39,7 +39,7 @@ The 22.2 set carried over. What had to change for 23.2:
 
 ### Kiwi Android 16 build fixes
 
-The 23.2 series contains 62 patches across 24 projects. Apply it once to
+The 23.2 series contains 64 patches across 24 projects. Apply it once to
 a clean, synced 23.2 tree using the helper above. The target used for the
 December 29 build was `lineage_kiwi-bp4a-userdebug`.
 
@@ -107,28 +107,26 @@ The next tests ran small changes on top of the installed WF6 build:
 
 Still broken in that build, and what was found:
 
-- Battery: the level drops to 0% after about 30 seconds. init starts vm_bms
-  in the bootstrap mount namespace and keeps it there, and the test only
-  replaced the linker config of the default one. system/linkerconfig 0001
-  covers both.
+- Battery at 0%: init starts vm_bms in the bootstrap mount namespace and
+  keeps it there, and the test only replaced the linker config of the default
+  one. Started by hand in the default namespace, vm_bms brought the level
+  back from 0% to 42%. system/linkerconfig 0001 covers both namespaces.
 - Wi-Fi: hardware/interfaces 0002 (the HAL lost the chip mode it had just
   configured, so wlan0 was never handed to the framework).
+- Bluetooth: Android 16 takes the certificate for the Bluetooth domain from
+  the public test keys, but a ROM signed with private keys signs
+  Bluetooth.apk with the private one. device.mk points both to the same
+  folder when vendor/lineage-priv/keys has a Bluetooth key.
+- Settings > Battery: packages/apps/Settings 0003 (null health interface).
+- Android restarted while showing a "keeps stopping" dialog: frameworks/base
+  0009 (hwui drew to a GL surface that wasn't there).
+- No mobile network after such a restart: the radio wrapper needs a fresh
+  rild. init.target.rc restarts it together with the wrapper.
 - qsee, ipa, display, location, camera and perfd had no folders on /data.
   They are made by init.kiwi.data.rc in /system/etc/init now.
-- Bluetooth and some Settings pages still crash; the cause isn't known yet.
 
-What these results changed:
-
-- system/core 0004: warn and carry on when a cgroup can't be set up, mount
-  cpuset without cpuset_v2_mode, use the v1 memory cgroup.
-- system/linkerconfig 0001: the Android 15 config for devices launched
-  before API 26.
-- device tree: a tmpfs on /metadata, and labels for the odm policy files.
-- packages/modules/Connectivity 0004: mm-pp-daemon loads libmeminfo and may
-  not read ro.build.version.sdk_full, which made the BPF headers abort it.
-- system/memory/libmeminfo 0001: check the GPU memory map before opening it.
-- frameworks/native 0001 and bionic 0001: fall back when the kernel has no
-  epoll_pwait2 or close_range.
+Sensors, both cameras, the SIM, the Wi-Fi driver and the fingerprint HAL
+were found by Android. They have not been tested in use.
 
 The cgroup, linker config, /metadata and odm label changes were confirmed on
 the phone as files on top of WF6. The other patches need the next build, and
