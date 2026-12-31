@@ -58,12 +58,13 @@ if [ -n "$failed" ]; then
     exit 0
 fi
 
-# CaveArt lists the phone's photos as wallpapers. Through cat, because system_server may not
+# The photos access it asks for in its manifest. Through cat, because system_server may not
 # write to a log file in /data/adb.
 for p in READ_MEDIA_IMAGES READ_MEDIA_VISUAL_USER_SELECTED; do
     pm grant $PKG android.permission.$p 2>&1 | cat
 done
-# It uses su to read the current lock screen wallpaper and to set live wallpapers.
+# It uses su to copy the wallpaper that is set, the only one it lists by itself, and to set live
+# wallpapers.
 printf '{"key":"%s","allow_su":true,"root":{"use_default":true,"uid":0,"gid":0,"groups":[],"capabilities":[],"selinux_domain":"u:r:ksu:s0","namespace":"inherited","flags":[]}}\n' \
     $PKG > $S/profile.json
 $KSUD profile set $S/profile.json || log "!! could not give $PKG root (grant it in the KernelSU-Next manager)"

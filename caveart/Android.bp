@@ -40,7 +40,7 @@ android_app_import {
     ],
 }
 
-// Photos access for picking wallpapers, granted up front.
+// The photos access CaveArt asks for in its manifest, granted up front.
 // The name matters: without filename Soong installs a file under its module name, and Android
 // skips everything in this folder that doesn't end in .xml.
 prebuilt_etc {
