@@ -39,7 +39,7 @@ The 22.2 set carried over. What had to change for 23.2:
 
 ### Kiwi Android 16 build fixes
 
-The 23.2 series contains 69 patches across 25 projects. Apply it once to
+The 23.2 series contains 71 patches across 25 projects. Apply it once to
 a clean, synced 23.2 tree using the helper above. The target used for the
 December 29 build was `lineage_kiwi-bp4a-userdebug`.
 
@@ -145,14 +145,30 @@ Still broken in that build, and what was found:
   with the restarts (frameworks/base 0009).
 
 The first full build with the whole set (31 December 2026) installs over WF6
-without a wipe and boots. Two things don't work in it:
+without a wipe and boots. Four things didn't work in it. All of them are fixed
+now, the next build has to confirm it:
 
-- Calls and SMS don't come in, and a call has no sound. The RIL needs the SIM
-  activation from frameworks/opt/telephony 0001, but Android 16 emptied the
-  method that sends it (RadioSimProxy.setUiccSubscription), so the request sat
-  in the queue without ever leaving the phone app. 0002 puts it back. Not
-  tested on the phone yet.
-- The Wi-Fi hotspot doesn't start and Settings crashes. Not looked into yet.
+- Calls and SMS didn't come in. The RIL needs the SIM activation from
+  frameworks/opt/telephony 0001, but Android 16 emptied the method that sends
+  it (RadioSimProxy.setUiccSubscription), so the request sat in the queue
+  without ever leaving the phone app. 0002 puts it back. Sending the same
+  request by hand on that build made the phone ring and brought the SMS in.
+- No sound in a call in either direction, and answering or hanging up took
+  seconds to show. Not related to the SIM activation: the audio HAL aborted
+  every time rild asked it for the call states, because of a wrong buffer size
+  that only _FORTIFY_SOURCE=3 (new in Android 16) complains about. See
+  hardware/qcom-caf/msm8916/audio 0005. The HAL never lived long enough to
+  open the voice path, so that part is still untested on 23.2.
+- The hotspot worked once per boot. The Wi-Fi driver kept its SoftAP mode over
+  a reload and made softap.0 instead of wlan0. Fixed in the kernel ("prima: do
+  not carry SoftAP mode over to the next driver start").
+- "Settings isn't responding" after opening Network & internet. kiwi has no
+  IRadioConfig HAL, and each question about the radio's capabilities waited 2
+  seconds for it, three times per visit. See frameworks/opt/telephony 0003.
+
+If something else built from source starts to abort with "FORTIFY: ... prevented
+N-byte write into M-byte buffer", look for a size that is larger than the space
+left, even if the text itself is short enough.
 
 ### Legacy boot images
 
