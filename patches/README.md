@@ -147,7 +147,7 @@ Still broken in that build, and what was found:
 
 The first full build with the whole set (31 December 2026) installs over WF6
 without a wipe and boots. Four things didn't work in it. All of them are fixed
-now, the next build has to confirm it:
+in the build of 1 January 2027 and work on the phone:
 
 - Calls and SMS didn't come in. The RIL needs the SIM activation from
   frameworks/opt/telephony 0001, but Android 16 emptied the method that sends
@@ -158,8 +158,7 @@ now, the next build has to confirm it:
   seconds to show. Not related to the SIM activation: the audio HAL aborted
   every time rild asked it for the call states, because of a wrong buffer size
   that only _FORTIFY_SOURCE=3 (new in Android 16) complains about. See
-  hardware/qcom-caf/msm8916/audio 0005. The HAL never lived long enough to
-  open the voice path, so that part is still untested on 23.2.
+  hardware/qcom-caf/msm8916/audio 0005. The voice path itself needed nothing.
 - The hotspot worked once per boot. The Wi-Fi driver kept its SoftAP mode over
   a reload and made softap.0 instead of wlan0. Fixed in the kernel ("prima: do
   not carry SoftAP mode over to the next driver start").

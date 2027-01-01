@@ -26,35 +26,24 @@ branch.
 
 ## Status
 
-As of 1 January 2027. The first full build (31 December 2026) boots and is in
-use on the phone.
+As of 1 January 2027, with the build of that day in use on the phone.
 
 **Working**
 
 - Display, touch and hardware rendering
-- Wi-Fi and Bluetooth
+- Wi-Fi, Wi-Fi hotspot and Bluetooth
 - Camera (front and back) and flashlight
 - Fingerprint
 - Sensors, including auto-rotation
-- Sending SMS
+- Calls and SMS
 - Battery level, charging and the charging features below
 - MTP, ADB and `adb root`
 - SELinux enforcing
+- KernelSU-Next with manager 3.5.0, and CaveArt on top of it
 - eBPF (traffic accounting), PSI-based low-memory killer
 
-**Broken in that build, fixed here since.** The next build has to confirm
-these:
-
-| What didn't work                                       | Fixed in                              |
-| ------------------------------------------------------ | ------------------------------------- |
-| Incoming calls and SMS                                 | frameworks/opt/telephony 0002         |
-| Sound in calls, slow answering and hanging up          | hardware/qcom-caf/msm8916/audio 0005  |
-| Wi-Fi hotspot after its first start                    | kernel (prima)                        |
-| "Settings isn't responding" in Network & internet      | frameworks/opt/telephony 0003         |
-| GPS assistance data (the HAL couldn't make its queues) | sepolicy                              |
-
-**Not tested on 23.2 yet:** GPS, video recording, FM radio, USB tethering,
-Bluetooth call audio.
+**Not tested on 23.2 yet:** GPS (its SELinux rules are fixed), video
+recording, FM radio, USB tethering, Bluetooth call audio.
 
 **Known limitations**
 
