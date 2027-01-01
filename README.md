@@ -86,7 +86,8 @@ Bluetooth call audio.
   and per-app profiles.
 - **Lock screen styles**: CaveArt's lock screen clocks and depth effects.
   Settings > Display > Lock screen styles installs what it needs (NeoZygisk
-  and Vector). It needs the KernelSU-Next manager app, opened once.
+  and Vector). It needs the KernelSU-Next manager app, version 3.5.0, opened
+  once.
 - **Blur effects**: a switch in Settings > Display, off on a new install.
 - **Touch**: glove mode, tap to wake and screen-off gestures.
 
@@ -210,7 +211,8 @@ the script step in `releasetools/releasetools.py`).
   FunctionFS AIO (adbd), `IFA_FLAGS` netlink support, `renameat2` and charge
   cycle counting from 22.2. New for 23.2: the BPF options and fixes Android 16
   asks for, `MADV_WIPEONFORK`/`MADV_KEEPONFORK`, reading version 30 SELinux
-  policies, per-file labels on tracefs, KernelSU-Next, and the hotspot fix.
+  policies, per-file labels on tracefs, KernelSU-Next (matches manager 3.5.0,
+  older managers ask for an older kernel), and the hotspot fix.
 - Vendor: [proprietary_vendor_huawei_kiwi](https://github.com/Shaheddan/proprietary_vendor_huawei_kiwi)
   (branch `lineage-23.2`), with the shims patched into the blobs.
 - SELinux: [android_device_qcom_sepolicy-legacy](https://github.com/Shaheddan/android_device_qcom_sepolicy-legacy)
