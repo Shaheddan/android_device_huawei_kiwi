@@ -1,15 +1,15 @@
 [
   {
     "remote": "github",
-    "repository": "mohammadsa9/twrp_device_huawei_kiwi",
+    "repository": "Shaheddan/android_device_huawei_kiwi",
     "target_path": "device/huawei/kiwi",
-    "branch": "android-11"
+    "branch": "twrp"
   },
   {
     "remote": "github",
-    "repository": "mohammadsa9/android_kernel_huawei_kiwi",
+    "repository": "Shaheddan/android_kernel_huawei_kiwi",
     "target_path": "kernel/huawei/kiwi",
-    "branch": "lineage-18.1"
+    "branch": "twrp"
   },
   {
     "remote": "LineageOS",

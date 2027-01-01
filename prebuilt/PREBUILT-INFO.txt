@@ -1,0 +1,5 @@
+Kernel source https://github.com/Shaheddan/android_kernel_huawei_kiwi/commit/017c1c7da3dc8becb0e13be2f46d6ef95da07cfc
+Built from the commit above with kiwi-64_defconfig and Android GCC 4.9.
+Original dt.img retained from mohammadsa9/twrp_device_huawei_kiwi 364331906e4f078accd4270c17509c8dded3280b.
+Image 19242680 bytes  sha1 fda3f061115e08ff73f9dae58a06177188b420a8  sha256 0a12d3178a4967a917df5ada761bf9f906477bcb2fda50509ed37e42cd555ada
+dt.img 10653696 bytes  sha1 ef634712bf09f1edee98f2aec22c70d476e4a20c  sha256 9b866c20c56e088f345b36a5707eb485cd3890bc494aafdf17fa560733a22991

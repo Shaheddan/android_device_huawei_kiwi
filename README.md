@@ -24,7 +24,7 @@ Tree for building TWRP for Huawei Honor 5X.
 ## Kernel
 
 Kernel source:
-https://github.com/mohammadsa9/android_kernel_huawei_kiwi
+https://github.com/Shaheddan/android_kernel_huawei_kiwi/tree/twrp
 
 ## Compile
 
@@ -44,7 +44,7 @@ https://github.com/mohammadsa9/android_kernel_huawei_kiwi
      ```xml
      <?xml version="1.0" encoding="UTF-8"?>
      <manifest>
-       <project name="mohammadsa9/twrp_device_huawei_kiwi" path="device/huawei/kiwi" remote="github" revision="android-11" />
+       <project name="Shaheddan/android_device_huawei_kiwi" path="device/huawei/kiwi" remote="github" revision="twrp" />
      </manifest>
      ```
 
@@ -83,3 +83,12 @@ https://github.com/mohammadsa9/android_kernel_huawei_kiwi
    ```
 
 Note: After installation, to boot into TWRP Recovery mode, power off the device. Then press and hold Volume Up + Volume Down + Power. Once the device turns on, release the Power button but continue holding Volume Up + Volume Down until TWRP appears.
+
+
+## Android 16 updater compatibility
+
+The kernel implements `MADV_WIPEONFORK` and `MADV_KEEPONFORK` for Android 16 Bionic.
+This addresses the specific random-state initialization abort. Other installer errors may have different causes.
+This recovery combination still needs hardware testing.
+
+[Kernel source](https://github.com/Shaheddan/android_kernel_huawei_kiwi/commit/017c1c7da3dc8becb0e13be2f46d6ef95da07cfc) · [Original device tree](https://github.com/mohammadsa9/twrp_device_huawei_kiwi/tree/364331906e4f078accd4270c17509c8dded3280b)
