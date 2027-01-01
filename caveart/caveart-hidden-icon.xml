@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- CaveArt's launcher icon is off until Settings > Display > Lock screen styles is turned on
+     (Kiwi Parts does that). Set here and not only by the switch, so that it isn't in the
+     launcher for a moment on the first boot either. -->
+<config>
+    <component-override package="com.android.CaveArt">
+        <component class="com.android.CaveArt.MainActivity" enabled="false" />
+    </component-override>
+</config>

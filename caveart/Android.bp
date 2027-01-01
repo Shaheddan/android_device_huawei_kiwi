@@ -6,8 +6,8 @@
 // Lock screen styles (Settings > Display > Lock screen styles, in Kiwi Parts).
 // CaveArt by shinichi-c, built in with his OK, runs on two KernelSU-Next modules by
 // JingMatrix: Vector (Xposed framework) and NeoZygisk (GPL-3.0, sources in NOTICE).
-// The app is always there; nothing hooks System UI until the switch is turned on, which
-// installs both and the kiwi_caveart module below.
+// The app is always installed, but its icon stays hidden and nothing hooks System UI until the
+// switch is turned on, which shows the icon and installs both and the kiwi_caveart module below.
 
 // GitHub refuses files over 100 MB, so the 257 MB APK is kept in three parts and put
 // back together here. It goes in untouched, still signed by its developer, so his newer
@@ -35,6 +35,7 @@ android_app_import {
     },
     system_ext_specific: true,
     required: [
+        "caveart-hidden-icon",
         "caveart_lockscreen_styles",
         "default-permissions-caveart",
     ],
@@ -49,6 +50,15 @@ prebuilt_etc {
     filename: "default-permissions-caveart.xml",
     sub_dir: "default-permissions",
     product_specific: true,
+}
+
+// Its launcher icon, off by default. Same note about the name.
+prebuilt_etc {
+    name: "caveart-hidden-icon",
+    src: "caveart-hidden-icon.xml",
+    filename: "caveart-hidden-icon.xml",
+    sub_dir: "sysconfig",
+    system_ext_specific: true,
 }
 
 // What the switch installs: our own KernelSU-Next module (module/), NeoZygisk and Vector. Then

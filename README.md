@@ -86,8 +86,8 @@ Bluetooth call audio.
   and per-app profiles.
 - **Lock screen styles**: CaveArt's lock screen clocks and depth effects.
   Settings > Display > Lock screen styles installs what it needs (NeoZygisk
-  and Vector). It needs the KernelSU-Next manager app, version 3.5.0, opened
-  once.
+  and Vector) and shows the CaveArt app, which is hidden while it is off. It
+  needs the KernelSU-Next manager app, version 3.5.0, opened once.
 - **Blur effects**: a switch in Settings > Display, off on a new install.
 - **Touch**: glove mode, tap to wake and screen-off gestures.
 
